@@ -219,3 +219,12 @@ ehthumbs_vista.db
 *.stackdump
 [Dd]esktop.ini
 $RECYCLE.BIN/
+
+# ==============================================================================
+# 6. JAVA, COMPETITIVE PROGRAMMING & EDITOR TEMP ARTIFACTS
+# ==============================================================================
+*.class
+*.iml
+.cph/
+tempCodeRunnerFile.*
+**/out/production/
