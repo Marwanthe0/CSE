@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Chapter 1 — Introduction to Computer Graphics &amp; Applications</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="running-meta">
+  <span class="running-chapter">Chapter 1 · Introduction to Computer Graphics</span>
+  <span class="running-subtitle">Exam-Ready Study Notes · Based on Lecture PDF (pp. 1–6)</span>
+</div>
+
+<!-- PAGE 1: HERO + MENTAL MAP + CORE DEFINITION -->
+<div class="hero">
+  <div class="hero-kicker">Chapter 1 of 4 Exam Chapters · Sprint Notes</div>
+  <h1>Introduction to Computer Graphics<br>&amp; Its Applications</h1>
+  <div class="lead">Everything in Chapter 1 in plain English: what Computer Graphics is, how it differs from Image Processing, and all 8 real-world applications locked into memory with one story mnemonic.</div>
+  <div class="hero-pills">
+    <span class="pill">Read time: ~7 min</span>
+    <span class="pill">Source: Chapter_1.pdf (6 pp.)</span>
+    <span class="pill">Exam Weight: Theory / Short Q / List-and-Explain / MCQ</span>
+    <span class="pill">Mnemonic: C·P·C·E·E·V·I·G</span>
+  </div>
+</div>
+
+<!-- Core Definition -->
+<h2 class="sec"><span class="sec-num">1</span> What Is Computer Graphics? <span class="sec-tag">High-Probability 2–5 Mark Q</span></h2>
+
+<div class="grid-60-40">
+  <div>
+    <div class="card mb-0">
+      <div class="card-head">
+        <h3>Exam Definition</h3>
+        <span class="badge core">Memorize Core Idea</span>
+      </div>
+      <p><strong>Computer Graphics (CG)</strong> means graphics created using computers — more generally, the <strong>representation and manipulation of image data by a computer</strong> with the help of <strong>specialized software and hardware</strong>.</p>
+      <p class="text-sm text-muted mb-0"><strong>Why it revolutionized computing:</strong> Made computers easier to interact with, clearer for understanding &amp; interpreting complex data, and transformed media — especially <strong>animation, movies, and video games</strong>.</p>
+    </div>
+    <div class="box intuition">
+      <div class="box-title">&#9679; Everyday Analogy — Digital Paint Studio + Brain</div>
+      Think of a computer screen as a giant digital canvas. Instead of mixing oil paints, you give the computer <strong>math + data</strong> (shapes, colors, positions), and specialized <strong>hardware</strong> (GPU/monitor) + <strong>software</strong> (CAD, OpenGL, Photoshop) draw and move pictures rapidly and economically.
+    </div>
+  </div>
+  <div class="fig">
+    <svg viewBox="0 0 280 142" width="280" height="142">
+      <defs>
+        <marker id="ar" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 z" fill="#162a45"/>
+        </marker>
+      </defs>
+      <!-- Title inside -->
+      <text x="140" y="13" text-anchor="middle" font-size="8.2" font-weight="800" fill="#162a45">CG vs. Image Processing (Classic Exam Trap!)</text>
+      <!-- CG row -->
+      <rect x="8" y="24" width="72" height="36" rx="6" fill="#eef2fc" stroke="#2c4bb0" stroke-width="1.2"/>
+      <text x="44" y="40" text-anchor="middle" font-size="7.5" font-weight="700" fill="#2c4bb0">Model / Data</text>
+      <text x="44" y="51" text-anchor="middle" font-size="6.3" fill="#475569">(numbers, coords)</text>
+      <line x1="80" y1="42" x2="108" y2="42" stroke="#162a45" stroke-width="1.3" marker-end="url(#ar)"/>
+      <rect x="110" y="24" width="60" height="36" rx="6" fill="#162a45"/>
+      <text x="140" y="40" text-anchor="middle" font-size="7.3" font-weight="800" fill="#fff">Computer</text>
+      <text x="140" y="51" text-anchor="middle" font-size="6.5" fill="#7ee7df">Graphics</text>
+      <line x1="170" y1="42" x2="198" y2="42" stroke="#162a45" stroke-width="1.3" marker-end="url(#ar)"/>
+      <rect x="200" y="24" width="72" height="36" rx="6" fill="#ecf7f1" stroke="#19684a" stroke-width="1.2"/>
+      <text x="236" y="40" text-anchor="middle" font-size="7.5" font-weight="700" fill="#19684a">New Image</text>
+      <text x="236" y="51" text-anchor="middle" font-size="6.3" fill="#475569">(3D car, game)</text>
+      <!-- IP row -->
+      <rect x="8" y="76" width="72" height="36" rx="6" fill="#fef6e7" stroke="#a85605" stroke-width="1.2"/>
+      <text x="44" y="92" text-anchor="middle" font-size="7.5" font-weight="700" fill="#a85605">Existing Photo</text>
+      <text x="44" y="103" text-anchor="middle" font-size="6.3" fill="#475569">(camera / TV scan)</text>
+      <line x1="80" y1="94" x2="108" y2="94" stroke="#162a45" stroke-width="1.3" marker-end="url(#ar)"/>
+      <rect x="110" y="76" width="60" height="36" rx="6" fill="#a85605"/>
+      <text x="140" y="92" text-anchor="middle" font-size="7.3" font-weight="800" fill="#fff">Image</text>
+      <text x="140" y="103" text-anchor="middle" font-size="6.5" fill="#ffe4a1">Processing</text>
+      <line x1="170" y1="94" x2="198" y2="94" stroke="#162a45" stroke-width="1.3" marker-end="url(#ar)"/>
+      <rect x="200" y="76" width="72" height="36" rx="6" fill="#f5effa" stroke="#663894" stroke-width="1.2"/>
+      <text x="236" y="92" text-anchor="middle" font-size="7.5" font-weight="700" fill="#663894">Enhanced / Info</text>
+      <text x="236" y="103" text-anchor="middle" font-size="6.3" fill="#475569">(sharper / detected)</text>
+      <!-- Combined badge -->
+      <rect x="44" y="120" width="192" height="17" rx="8.5" fill="#fdf0f2" stroke="#a12b42" stroke-width="0.9"/>
+      <text x="140" y="131.5" text-anchor="middle" font-size="6.7" font-weight="700" fill="#a12b42">Combined together → Computer-Aided Surgery</text>
+    </svg>
+    <div class="fig-cap">Figure 1.1: Data → Picture (CG) vs. Picture → Better Picture / Info (Image Processing).</div>
+  </div>
+</div>
+
+<!-- Master Mnemonic Strip -->
+<h2 class="sec"><span class="sec-num">2</span> The 8 Applications — One Story to Never Forget Them <span class="sec-tag">Core 10-Mark Essay Topic</span></h2>
+
+<div class="box hook">
+  <div class="box-title">&#9733; Memory Hook — Exact Order Mnemonic: "C · P · C · E · E · V · I · G"</div>
+  Say this sentence aloud twice and picture a game studio: <strong>"Creative People Can Easily Enjoy Very Intelligent Games."</strong> Every first letter unlocks one chapter heading in exact order!
+</div>
+
+<div class="mnemonic-strip">
+  <div class="mn-tile"><div class="big">C</div><div class="word">CAD</div><div class="sub">Creative</div></div>
+  <div class="mn-tile"><div class="big">P</div><div class="word">Presentation</div><div class="sub">People</div></div>
+  <div class="mn-tile"><div class="big">C</div><div class="word">Computer Art</div><div class="sub">Can</div></div>
+  <div class="mn-tile"><div class="big">E</div><div class="word">Entertainment</div><div class="sub">Easily</div></div>
+  <div class="mn-tile"><div class="big">E</div><div class="word">Education</div><div class="sub">Enjoy</div></div>
+  <div class="mn-tile"><div class="big">V</div><div class="word">Visualization</div><div class="sub">Very</div></div>
+  <div class="mn-tile"><div class="big">I</div><div class="word">Image Proc.</div><div class="sub">Intelligent</div></div>
+  <div class="mn-tile"><div class="big">G</div><div class="word">GUI</div><div class="sub">Games</div></div>
+</div>
+
+<p class="text-sm text-muted">CG is used across <em>science, engineering, medicine, business, industry, government, art, entertainment, advertising, education, and training</em> because it enables <strong>rapid and economical production of pictures</strong>. Notice the syllabus also groups applications naturally into 4 mental pairs: <strong>Build &amp; Pitch</strong> (CAD, Presentation) → <strong>Create &amp; Amaze</strong> (Art, Entertainment) → <strong>Teach &amp; Reveal</strong> (Education, Visualization) → <strong>Fix &amp; Interact</strong> (Image Processing, GUI).</p>
+
+<!-- PAGE 2: ALL 8 APPLICATIONS (2x4 COMPACT GRID) -->
+<div class="page-break"></div>
+<h2 class="sec" style="margin-top:0;"><span class="sec-num">2B</span> All 8 Applications — Complete Exam Breakdown (I–VIII) <span class="sec-tag">Trigger Words = Full Marks</span></h2>
+
+<!-- Applications I - VIII -->
+<div class="grid-2 mt-1" style="gap:6px;">
+  <div class="card" style="padding:5.5px 8px;margin-bottom:0;font-size:7.85pt;line-height:1.33;">
+    <div class="card-head"><h3>I. Computer Aided Design (CAD)</h3><span class="badge hot">Top Exam Pick</span></div>
+    <p><strong>Intuition:</strong> Digital blueprint workbench — design, test &amp; "walk inside" a product before building it.</p>
+    <ul>
+      <li><strong>Designs:</strong> buildings, autos, aircraft, watercraft, spacecraft, computers, textiles.</li>
+      <li><strong>Wireframe outline:</strong> Skeleton outline showing overall shape fast.</li>
+      <li><strong>Multi-window:</strong> View multiple angles/parts simultaneously.</li>
+      <li><strong>Animations &amp; VR walk-through:</strong> Realistic exteriors &amp; simulated walk through rooms/buildings; <strong>3D interior layouts &amp; lighting</strong>.</li>
+    </ul>
+    <div class="box-title text-xs" style="color:var(--amber);margin-top:2px;">&#9889; Wireframe · Multi-window · VR Walk-through · 3D Lighting</div>
+  </div>
+
+  <div class="card" style="padding:5.5px 8px;margin-bottom:0;font-size:7.85pt;line-height:1.33;">
+    <div class="card-head"><h3>II. Presentation Graphics</h3><span class="badge core">Easy Marks</span></div>
+    <p><strong>Intuition:</strong> Turning boring spreadsheet numbers into instant "aha!" pictures for reports &amp; projectors.</p>
+    <ul>
+      <li><strong>Outputs:</strong> Reports, <strong>35 mm slides</strong>, <strong>overhead transparencies</strong>.</li>
+      <li><strong>Data:</strong> Financial, statistical, mathematical, scientific &amp; economic reports, bulletins.</li>
+      <li><strong>5 chart types:</strong> <span class="tag-chip">Bar</span><span class="tag-chip">Line</span><span class="tag-chip">Surface</span><span class="tag-chip">Pie</span><span class="tag-chip">3D Graphs</span></li>
+      <li><strong>3D graphs:</strong> Used for visual effect — more dramatic, attractive presentation.</li>
+    </ul>
+    <div class="box-title text-xs" style="color:var(--amber);margin-top:2px;">&#9889; 35 mm Slides · Transparencies · B-L-S-P-3D Charts</div>
+  </div>
+
+  <div class="card" style="padding:5.5px 8px;margin-bottom:0;font-size:7.85pt;line-height:1.33;">
+    <div class="card-head"><h3>III. Computer Art</h3><span class="badge teal">Fine + Commercial</span></div>
+    <p><strong>Intuition:</strong> Endless studio where a stylus acts like any brush — even math &amp; music paint videos.</p>
+    <ul>
+      <li><strong>Branches:</strong> Both <strong>fine art</strong> and <strong>commercial art</strong>.</li>
+      <li><strong>Tools:</strong> Paint brush &amp; paint packages, special hardware, symbolic math, CAD, <strong>DTP</strong>, animation packages.</li>
+      <li><strong>Paint brush method:</strong> <strong>Graphics tablet + stylus</strong> simulates brush strokes, widths &amp; colors on monitor.</li>
+      <li><strong>Math + Music art:</strong> Tied to <strong>frequency variations</strong> in music &rarr; visual + aural videos.</li>
+    </ul>
+    <div class="box-title text-xs" style="color:var(--amber);margin-top:2px;">&#9889; Graphics Tablet + Stylus · Brush Strokes · Music Frequencies</div>
+  </div>
+
+  <div class="card" style="padding:5.5px 8px;margin-bottom:0;font-size:7.85pt;line-height:1.33;">
+    <div class="card-head"><h3>IV. Entertainment</h3><span class="badge">Movies · TV · Music</span></div>
+    <p><strong>Intuition:</strong> Hollywood magic building impossible worlds &amp; melting one face smoothly into another.</p>
+    <ul>
+      <li><strong>Used in:</strong> Motion pictures, music videos &amp; TV shows.</li>
+      <li><strong>Movie example:</strong> <em>&ldquo;Star-Trek – The Wrath of Khan&rdquo;</em>.</li>
+      <li><strong>TV examples:</strong> <em>Deep Space Nine</em> and <em>Stay Tuned</em>.</li>
+      <li><strong>Morphing:</strong> CG + image processing technique (popular in music videos) transforming <strong>one person/object into another</strong>.</li>
+    </ul>
+    <div class="box-title text-xs" style="color:var(--amber);margin-top:2px;">&#9889; Star Trek · Deep Space Nine · Stay Tuned · Morphing</div>
+  </div>
+
+  <div class="card" style="padding:5.5px 8px;margin-bottom:0;font-size:7.85pt;line-height:1.33;">
+    <div class="card-head"><h3>V. Education and Training</h3><span class="badge teal">Models &amp; Simulators</span></div>
+    <p><strong>Intuition:</strong> Safe learning with virtual cockpits &amp; color-coded diagrams instead of risking real hardware.</p>
+    <ul>
+      <li><strong>Educational aids:</strong> Models of physical, financial, economic &amp; physiological systems; population trends; <strong>color-coded equipment diagrams</strong>.</li>
+      <li><strong>Special systems — Simulators:</strong> Risk-free practice sessions.</li>
+      <li><strong>4 PDF examples:</strong> <span class="tag-chip">Ship</span><span class="tag-chip">Pilots</span><span class="tag-chip">Heavy eq.</span><span class="tag-chip">Air-traffic control</span></li>
+    </ul>
+    <div class="box-title text-xs" style="color:var(--amber);margin-top:2px;">&#9889; Color-coded Diagrams · Simulators (Ship/Pilot/Heavy/ATC)</div>
+  </div>
+
+  <div class="card" style="padding:5.5px 8px;margin-bottom:0;font-size:7.85pt;line-height:1.33;">
+    <div class="card-head"><h3>VI. Visualization</h3><span class="badge hot">High-Yield Split</span></div>
+    <p><strong>Intuition:</strong> X-ray vision into massive piles of numbers (MRI organs, weather maps, stock heatmaps).</p>
+    <ul>
+      <li><strong>Scientific Visualization:</strong> scientific, engineering &amp; medical data.</li>
+      <li><strong>Business Visualization:</strong> commerce, industry &amp; non-scientific data.</li>
+      <li><strong>Data types:</strong> <strong>Scalars, vectors, higher-order tensors</strong> (or combos).</li>
+      <li><strong>5 techniques:</strong> Color coding, <strong>contour plots</strong>, graphs &amp; charts, surface renderings, <strong>volume interiors</strong>.</li>
+    </ul>
+    <div class="box-title text-xs" style="color:var(--amber);margin-top:2px;">&#9889; Scientific vs Business · Scalar/Vector/Tensor · Volume Interiors</div>
+  </div>
+
+  <div class="card" style="padding:5.5px 8px;margin-bottom:0;font-size:7.85pt;line-height:1.33;">
+    <div class="card-head"><h3>VII. Image Processing</h3><span class="badge hot">Top Exam Pick</span></div>
+    <p><strong>Intuition:</strong> CG is a <em>painter</em> creating from scratch; IP is a <em>photo restorer &amp; detective</em> editing/reading existing photos.</p>
+    <ul>
+      <li><strong>Definition:</strong> Modify or interpret <strong>existing pictures</strong> (photos, TV scans).</li>
+      <li><strong>2 principal apps:</strong> (1) <strong>Improving picture quality</strong>, (2) <strong>Machine perception</strong> of visual info.</li>
+      <li><strong>Pipeline:</strong> Digitize &rarr; image file &rarr; rearrange parts, enhance color separations, improve shading.</li>
+      <li><strong>CG + IP combined:</strong> <strong>Computer-aided surgery</strong>!</li>
+    </ul>
+    <div class="box-title text-xs" style="color:var(--amber);margin-top:2px;">&#9889; Digitize · Quality + Perception · Computer-Aided Surgery</div>
+  </div>
+
+  <div class="card" style="padding:5.5px 8px;margin-bottom:0;font-size:7.85pt;line-height:1.33;">
+    <div class="card-head"><h3>VIII. Graphical User Interface (GUI)</h3><span class="badge core">Window + Icons</span></div>
+    <p><strong>Intuition:</strong> Click recognizable little pictures inside boxes instead of memorizing text commands.</p>
+    <ul>
+      <li><strong>Window Manager:</strong> Major component; displays <strong>multiple windows</strong>, each running a different process (graphical or non-graphical).</li>
+      <li><strong>Icon:</strong> Graphical symbol designed to <strong>look like the processing option</strong> it represents.</li>
+      <li><strong>2 icon advantages:</strong> (1) Take <strong>less screen space</strong> than text, (2) <strong>Understood more quickly</strong> (if well designed).</li>
+    </ul>
+    <div class="box-title text-xs" style="color:var(--amber);margin-top:2px;">&#9889; Window Manager · Multi-process · Icons (Space + Speed)</div>
+  </div>
+</div>
+
+<div class="page-break"></div>
+
+<!-- PAGE 3: COMPARISON + DISTINCTIONS + RECALL + LOCK-IN -->
+
+<!-- Quick Visual Summary Diagram of Chapter 1 -->
+<h2 class="sec" style="margin:0 0 4px;"><span class="sec-num">3</span> One-Glance Exam Map &amp; Key Distinctions <span class="sec-tag">Compare &amp; Contrast</span></h2>
+
+<div class="avoid-break">
+  <table class="compact">
+    <thead>
+      <tr>
+        <th style="width:18%;">Application</th>
+        <th style="width:24%;">One-Line Purpose</th>
+        <th style="width:28%;">Key Techniques / Tools</th>
+        <th style="width:30%;">Exam Example(s) from PDF</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>I. CAD</strong></td><td>Design products before building</td><td>Wireframe, multi-window, VR walk-through, 3D lighting</td><td>Buildings, cars, aircraft, spacecraft, computers, textiles</td></tr>
+      <tr><td><strong>II. Presentation</strong></td><td>Summarize numerical data visually</td><td>35 mm slides, transparencies, 2D &amp; 3D charts</td><td>Bar, line, surface, pie, and 3D graphs</td></tr>
+      <tr><td><strong>III. Computer Art</strong></td><td>Fine &amp; commercial visual creation</td><td>Graphics tablet + stylus, paint brush, DTP, math packages</td><td>Brush simulations, music-frequency art videos</td></tr>
+      <tr><td><strong>IV. Entertainment</strong></td><td>Visual media &amp; special effects</td><td>CG scenes, image processing, <strong>morphing</strong></td><td><em>Star-Trek: Wrath of Khan</em>, <em>DS9</em>, <em>Stay Tuned</em></td></tr>
+      <tr><td><strong>V. Education</strong></td><td>Teaching &amp; risk-free hands-on practice</td><td>System models, color-coded diagrams, simulators</td><td>Ship, pilot, heavy-equipment, air-traffic control</td></tr>
+      <tr><td><strong>VI. Visualization</strong></td><td>Reveal patterns in massive datasets</td><td>Color coding, contour plots, surface &amp; volume rendering</td><td>Scalars, vectors, tensors (scientific vs business)</td></tr>
+      <tr><td><strong>VII. Image Proc.</strong></td><td>Modify/interpret existing images</td><td>Digitization, color separation, shading, machine perception</td><td>Photo enhancement, <strong>computer-aided surgery</strong></td></tr>
+      <tr><td><strong>VIII. GUI</strong></td><td>Friendly visual human-computer control</td><td>Window manager (multi-process windows), icons</td><td>Graphical symbols (less space, faster understanding)</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- Side-by-side confusion killers -->
+<div class="grid-2 mt-1">
+  <div class="card mb-0">
+    <div class="card-head"><h3>Presentation Graphics vs. Visualization</h3><span class="badge">Common Mix-up</span></div>
+    <table class="compact mb-0">
+      <thead><tr><th>Feature</th><th>Presentation Graphics</th><th>Visualization</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Goal</strong></td><td>Summarize/report business or statistical numbers attractively</td><td>Understand &amp; explore complex scientific/medical/business datasets</td></tr>
+        <tr><td><strong>Data</strong></td><td>Simple financial/economic stats</td><td>Scalars, vectors, higher-order tensors</td></tr>
+        <tr><td><strong>Outputs</strong></td><td>Bar, line, pie, surface, 3D graphs, slides</td><td>Color coding, contours, surface &amp; volume interiors</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card mb-0">
+    <div class="card-head"><h3>Computer Graphics vs. Image Processing</h3><span class="badge hot">Classic 4-Mark Q</span></div>
+    <table class="compact mb-0">
+      <thead><tr><th>Feature</th><th>Computer Graphics</th><th>Image Processing</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Input → Output</strong></td><td>Data/Models → Synthetic Image</td><td>Existing Photo/Scan → Enhanced Image or Info</td></tr>
+        <tr><td><strong>Main Focus</strong></td><td>Create &amp; manipulate scenes from scratch</td><td>Improve quality &amp; machine perception</td></tr>
+        <tr><td><strong>Example</strong></td><td>CAD model, movie animation, game</td><td>Noise removal, shading fix, OCR, medical scan</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Exam Roadmap Box (context from TOC p.1) -->
+<div class="box intuition mt-1" style="padding:4px 8px;font-size:7.6pt;">
+  <div class="box-title">&#9679; Where Your 4 Exam Chapters Fit in the Big Picture (From Contents Page)</div>
+  <strong>Ch 1 (Why)</strong> Intro &amp; Applications &rarr; <strong>Ch 2 (Hardware)</strong> Displays, CRT, Flat Panel, Raster/Random Scan, Input/Software &rarr; <strong>Ch 3 (Drawing Pixels)</strong> Lines, Circles, Ellipses, Polygon Fill &amp; Antialiasing &rarr; <strong>Ch 5 (Moving Shapes)</strong> 2D Transformations, Homogeneous Matrices, Composite, Reflection, Shear &amp; Affine. <em>(Ch 4 Attributes is outside your final exam list!)</em>
+</div>
+
+<!-- Active Recall -->
+<h2 class="sec" style="margin:6px 0 3px;"><span class="sec-num">4</span> Quick-Fire Active Recall &amp; Viva Check <span class="sec-tag">Cover Right Half &amp; Test Yourself</span></h2>
+
+<div class="box recall" style="padding:4px 8px;margin:3px 0;">
+  <div class="box-title">&#10004; Self-Test (8 Questions — Takes 90 Seconds!)</div>
+  <div class="grid-2">
+    <div>
+      <div class="qa-item" style="padding:1.8px 0;font-size:7.35pt;"><span class="q">Q1. Define Computer Graphics in one sentence.</span><br><span class="a">Representation and manipulation of image data by a computer using specialized software and hardware.</span></div>
+      <div class="qa-item" style="padding:1.8px 0;font-size:7.35pt;"><span class="q">Q2. What is the difference between CG and Image Processing?</span><br><span class="a">CG generates images from models/data; IP modifies or interprets existing images (photos/TV scans).</span></div>
+      <div class="qa-item" style="padding:1.8px 0;font-size:7.35pt;"><span class="q">Q3. Name the two principal applications of Image Processing.</span><br><span class="a">(1) Improving picture quality, (2) Machine perception of visual information.</span></div>
+      <div class="qa-item" style="padding:1.8px 0;font-size:7.35pt;"><span class="q">Q4. Which application combines CG + Image Processing?</span><br><span class="a">Computer-aided surgery (and also morphing in music videos).</span></div>
+    </div>
+    <div>
+      <div class="qa-item" style="padding:1.8px 0;font-size:7.35pt;"><span class="q">Q5. Scientific vs. Business Visualization?</span><br><span class="a">Scientific = science/engineering/medical; Business = commerce/industry/non-scientific.</span></div>
+      <div class="qa-item" style="padding:1.8px 0;font-size:7.35pt;"><span class="q">Q6. What are the 3 data types in Visualization?</span><br><span class="a">Scalar values, vectors, and higher-order tensors (or combinations).</span></div>
+      <div class="qa-item" style="padding:1.8px 0;font-size:7.35pt;"><span class="q">Q7. What is morphing &amp; which landmark movie is cited?</span><br><span class="a">Transforming one person/object into another; <em>Star-Trek – The Wrath of Khan</em>.</span></div>
+      <div class="qa-item" style="padding:1.8px 0;font-size:7.35pt;"><span class="q">Q8. Name 2 components of GUI &amp; 2 benefits of icons.</span><br><span class="a">Window manager + icons. Icons use less screen space and are understood faster.</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Exam Writing Blueprint + Sprint Summary -->
+<div class="card mt-1" style="padding:4px 8px;margin-bottom:0;">
+  <div class="card-head" style="margin-bottom:2px;padding-bottom:1.5px;"><h3>Exam Strategy — How to Score Full Marks on Chapter 1</h3><span class="badge core">Bonus Tip</span></div>
+  <div class="grid-3 text-xs" style="margin:0;">
+    <div><strong>"Define CG &amp; list apps" (5–7 marks):</strong> 2-line definition + all 8 via C·P·C·E·E·V·I·G + 1 sentence &amp; example each.</div>
+    <div><strong>"Explain CAD / Vis / IP" (4–5 marks):</strong> Hit bold trigger words (e.g., wireframe, multi-window, VR walk-through, 3D lighting).</div>
+    <div><strong>"Differentiate X vs Y" (3–4 marks):</strong> Clean 3-row table (Goal, Input/Data, Output/Examples) — instant full marks!</div>
+  </div>
+</div>
+
+<div class="sprint-band" style="padding:5px 10px;margin-top:5px;">
+  <h3>Last-60-Seconds Lock-In · Chapter 1</h3>
+  <ul>
+    <li><strong>Core definition:</strong> Representation + manipulation of image data via specialized software &amp; hardware.</li>
+    <li><strong>8 Applications (C·P·C·E·E·V·I·G):</strong> <strong>C</strong>AD · <strong>P</strong>resentation · <strong>C</strong>omputer Art · <strong>E</strong>ntertainment · <strong>E</strong>ducation/Training · <strong>V</strong>isualization · <strong>I</strong>mage Processing · <strong>G</strong>UI.</li>
+    <li><strong>Must-remember specifics:</strong> Wireframe &amp; VR walk-through (CAD) · 35 mm slides &amp; 5 chart types (Presentation) · Tablet + stylus &amp; music frequencies (Art) · Morphing &amp; <em>Wrath of Khan</em> (Entertainment) · 4 simulators (Education) · Scalar/vector/tensor &amp; volume interiors (Visualization) · Quality + machine perception &amp; computer-aided surgery (IP) · Window manager + icons (GUI).</li>
+  </ul>
+</div>
+
+</body>
+</html>
