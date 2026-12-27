@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Chapter 5 — Two-Dimensional Geometric Transformations</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="running-meta">
+  <span class="running-chapter">Chapter 5 · Two-Dimensional Geometric Transformations</span>
+  <span class="running-subtitle">Exam-Ready Study Notes · Based on Chapter_5.pdf (Hearn &amp; Baker 5-1 to 5-8)</span>
+</div>
+
+<!-- ==================== PAGE 1 ==================== -->
+<div class="hero">
+  <div class="hero-kicker">Chapter 5 of 4 Exam Chapters · Matrices, Geometry &amp; Raster Ops</div>
+  <h1>Two-Dimensional Geometric<br>Transformations</h1>
+  <div class="lead">Move, turn, resize, mirror, and slant shapes using one unified 3&times;3 matrix machine! Every equation, matrix, derivation, visual diagram, and running-triangle example (<code>A(1,1), B(4,1), C(2,3)</code>) organized for rapid memorization.</div>
+  <div class="hero-pills">
+    <span class="pill">Read time: ~30 min</span>
+    <span class="pill">Source: Chapter_5.pdf (42 pp., Hearn &amp; Baker 5-1 to 5-8)</span>
+    <span class="pill">Exam Weight: Matrix Proofs · Numericals · Composite · Affine</span>
+    <span class="pill">Running Triangle: A(1,1), B(4,1), C(2,3)</span>
+  </div>
+</div>
+
+<!-- Mental Map + 5 transformations -->
+<div class="fig">
+  <svg viewBox="0 0 695 92" width="695" height="92">
+    <text x="347" y="12" text-anchor="middle" font-size="8" font-weight="800" fill="#162a45">THE 5 BASIC 2D TRANSFORMATIONS (Dashed = Original, Solid = Transformed)</text>
+    <!-- 1. Translation -->
+    <g transform="translate(8,20)">
+      <rect width="128" height="66" rx="5" fill="#f8fafc" stroke="#d5dde7"/>
+      <polygon points="18,46 46,46 28,24" fill="none" stroke="#0b726f" stroke-width="1.3" stroke-dasharray="3,2"/>
+      <polygon points="62,36 90,36 72,14" fill="rgba(225,112,85,0.28)" stroke="#c2410c" stroke-width="1.4"/>
+      <line x1="28" y1="24" x2="70" y2="15" stroke="#334155" stroke-width="1" stroke-dasharray="2,2"/>
+      <text x="64" y="59" text-anchor="middle" font-size="7" font-weight="800" fill="#162a45">1. Translation (t<tspan baseline-shift="sub" font-size="5">x</tspan>, t<tspan baseline-shift="sub" font-size="5">y</tspan>)</text>
+    </g>
+    <!-- 2. Rotation -->
+    <g transform="translate(145,20)">
+      <rect width="128" height="66" rx="5" fill="#f8fafc" stroke="#d5dde7"/>
+      <polygon points="62,46 92,46 72,22" fill="none" stroke="#0b726f" stroke-width="1.3" stroke-dasharray="3,2"/>
+      <polygon points="62,46 62,16 38,36" fill="rgba(44,75,176,0.22)" stroke="#2c4bb0" stroke-width="1.4"/>
+      <circle cx="62" cy="46" r="2.8" fill="#162a45"/>
+      <path d="M77,46 A15,15 0 0,0 62,31" fill="none" stroke="#a85605" stroke-width="1.2"/>
+      <text x="64" y="59" text-anchor="middle" font-size="7" font-weight="800" fill="#162a45">2. Rotation (&theta; CCW)</text>
+    </g>
+    <!-- 3. Scaling -->
+    <g transform="translate(282,20)">
+      <rect width="128" height="66" rx="5" fill="#f8fafc" stroke="#d5dde7"/>
+      <polygon points="24,46 50,46 34,28" fill="none" stroke="#0b726f" stroke-width="1.3" stroke-dasharray="3,2"/>
+      <polygon points="34,46 86,46 54,10" fill="rgba(25,104,74,0.22)" stroke="#19684a" stroke-width="1.4"/>
+      <text x="64" y="59" text-anchor="middle" font-size="7" font-weight="800" fill="#162a45">3. Scaling (s<tspan baseline-shift="sub" font-size="5">x</tspan>, s<tspan baseline-shift="sub" font-size="5">y</tspan>)</text>
+    </g>
+    <!-- 4. Reflection -->
+    <g transform="translate(419,20)">
+      <rect width="128" height="66" rx="5" fill="#f8fafc" stroke="#d5dde7"/>
+      <line x1="64" y1="8" x2="64" y2="49" stroke="#663894" stroke-width="1.1" stroke-dasharray="3,2"/>
+      <polygon points="22,44 50,44 30,20" fill="none" stroke="#0b726f" stroke-width="1.3" stroke-dasharray="3,2"/>
+      <polygon points="106,44 78,44 98,20" fill="rgba(102,56,148,0.22)" stroke="#663894" stroke-width="1.4"/>
+      <text x="64" y="59" text-anchor="middle" font-size="7" font-weight="800" fill="#162a45">4. Reflection (Mirror)</text>
+    </g>
+    <!-- 5. Shear -->
+    <g transform="translate(556,20)">
+      <rect width="128" height="66" rx="5" fill="#f8fafc" stroke="#d5dde7"/>
+      <rect x="24" y="16" width="32" height="30" fill="none" stroke="#0b726f" stroke-width="1.3" stroke-dasharray="3,2"/>
+      <polygon points="24,46 56,46 84,16 52,16" fill="rgba(168,86,5,0.22)" stroke="#a85605" stroke-width="1.4"/>
+      <text x="64" y="59" text-anchor="middle" font-size="7" font-weight="800" fill="#162a45">5. Shear (sh<tspan baseline-shift="sub" font-size="5">x</tspan>, sh<tspan baseline-shift="sub" font-size="5">y</tspan>)</text>
+    </g>
+  </svg>
+</div>
+
+<div class="box intuition">
+  <div class="box-title">&#9679; Big-Picture Rule — We Transform Defining Points, NOT Every Pixel!</div>
+  A computer doesn't "drag pixels" — it updates a shape's <strong>defining math points</strong> (line: 2 endpoints · polygon: all vertices · circle: center &amp; radius · ellipse: center &amp; semi-axes · spline: control points) and redraws!
+  <strong>Rigid-body</strong> transforms (Translation &amp; Rotation) preserve <em>every</em> distance and angle.
+</div>
+
+<!-- Section 1: Basic Transformations (5-1) -->
+<h2 class="sec"><span class="sec-num">1</span> Basic 2D Transformations (Section 5-1) <span class="sec-tag">Direct Equations + Running Triangle</span></h2>
+
+<div class="grid-3">
+  <!-- Translation -->
+  <div class="card mb-0">
+    <div class="card-head"><h3>Translation</h3><span class="badge teal">Rigid · Add</span></div>
+    <p class="text-xs"><strong>Intuition:</strong> Sliding a sticker across a desk without turning or stretching.</p>
+    <div class="box formula" style="padding:3px 5px;">
+      <div class="math-line" style="font-size:8pt;">x&prime; = x + t<sub>x</sub>, &nbsp; y&prime; = y + t<sub>y</sub></div>
+      <div class="math-line" style="font-size:8pt;"><strong>P&prime; = P + T</strong></div>
+    </div>
+    <ul class="text-xs mb-0">
+      <li><code>+t<sub>x</sub></code> right, <code>+t<sub>y</sub></code> up; inverse is <code>(&minus;t<sub>x</sub>, &minus;t<sub>y</sub>)</code>.</li>
+      <li><strong>Ex 2.1:</strong> Triangle <code>A(1,1), B(4,1), C(2,3)</code> by <code>(3,2)</code> &rarr; <strong><code>A'(4,3), B'(7,3), C'(5,5)</code></strong>.</li>
+      <li><strong>Ex 2.2:</strong> <code>P(6,5)</code> by <code>(&minus;2,&minus;3)</code> &rarr; <code>(4,2)</code>.</li>
+    </ul>
+  </div>
+
+  <!-- Rotation -->
+  <div class="card mb-0">
+    <div class="card-head"><h3>Rotation</h3><span class="badge core">Rigid · CCW+</span></div>
+    <p class="text-xs"><strong>Intuition:</strong> Pinning paper with a thumbtack (pivot) and spinning it! <strong>+ &theta; = CCW.</strong></p>
+    <div class="box formula" style="padding:3px 5px;">
+      <div class="math-line" style="font-size:7.6pt;">x&prime; = x cos&theta; &minus; y sin&theta;</div>
+      <div class="math-line" style="font-size:7.6pt;">y&prime; = x sin&theta; + y cos&theta;</div>
+    </div>
+    <ul class="text-xs mb-0">
+      <li><em>Derived from</em> <code>x = r cos&phi;, y = r sin&phi;</code> &amp; <code>cos(&phi;+&theta;), sin(&phi;+&theta;)</code>.</li>
+      <li><strong>Pivot (x<sub>r</sub>, y<sub>r</sub>):</strong> shift offset <code>(x&minus;x<sub>r</sub>, y&minus;y<sub>r</sub>)</code>, rotate, add pivot back!</li>
+      <li><strong>Ex 2.3:</strong> <code>(4,2)</code> by <code>30&deg;</code> &rarr; <code>(2.464, 3.732)</code> (<code>r=&radic;20</code>).</li>
+      <li><strong>Ex 2.4:</strong> Triangle, <code>90&deg;</code> about <code>(2,1)</code> &rarr; <strong><code>(2,0), (2,3), (0,1)</code></strong>.</li>
+    </ul>
+  </div>
+
+  <!-- Scaling -->
+  <div class="card mb-0">
+    <div class="card-head"><h3>Scaling</h3><span class="badge">Multiply</span></div>
+    <p class="text-xs"><strong>Intuition:</strong> Zooming from the origin! <code>s&lt;1</code> shrinks &amp; pulls closer; <code>s&gt;1</code> enlarges &amp; pushes away.</p>
+    <div class="box formula" style="padding:3px 5px;">
+      <div class="math-line" style="font-size:8pt;">x&prime; = x&middot;s<sub>x</sub>, &nbsp; y&prime; = y&middot;s<sub>y</sub></div>
+      <div class="math-line" style="font-size:7.1pt;">Fixed: x&prime; = x<sub>f</sub> + (x&minus;x<sub>f</sub>)s<sub>x</sub> = x&middot;s<sub>x</sub> + x<sub>f</sub>(1&minus;s<sub>x</sub>)</div>
+    </div>
+    <ul class="text-xs mb-0">
+      <li><strong>Uniform</strong> (<code>s<sub>x</sub>=s<sub>y</sub></code>): keeps shape. <strong>Differential</strong> (<code>s<sub>x</sub>&ne;s<sub>y</sub></code>): distorts.</li>
+      <li><strong>Ex 2.5:</strong> <code>s=(2,0.5)</code> &rarr; <code>(2,0.5),(8,0.5),(4,1.5)</code>.</li>
+      <li><strong>Ex 2.6:</strong> <code>s=(2,2)</code> fixed <code>(2,1)</code> &rarr; <strong><code>(0,1),(6,1),(2,5)</code></strong>.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="box hook mt-1">
+  <div class="box-title">&#9733; Memory Hook — Never Mess Up Rotation Signs!</div>
+  Look at <strong><code>R(&theta;)</code></strong>: top row is <strong><code>cos, &minus;sin</code></strong>, bottom row is <strong><code>sin, cos</code></strong>. Test it in 1 second on <code>(1, 0)</code> rotated <code>+90&deg;</code> CCW: it MUST land on <code>(0, 1)</code> &rarr; first column is <code>(cos90&deg;, sin90&deg;) = (0, 1)</code>!
+</div>
+
+<!-- Section 2: Homogeneous Coordinates (5-2) -->
+<h2 class="sec"><span class="sec-num">2</span> Homogeneous Coordinates &amp; 3&times;3 Matrices (Section 5-2) <span class="sec-tag">Core Exam Concept!</span></h2>
+
+<div class="grid-60-40">
+  <div>
+    <p class="text-sm"><strong>Why do we need them?</strong> Basic form is <span class="math-inline"><strong>P&prime; = M<sub>1</sub>&middot;P + M<sub>2</sub></strong></span> — Rotation &amp; Scaling <em>multiply</em>, but Translation <em>adds</em>! You can't chain them into one matrix directly. <strong>Fix:</strong> Add a 3rd coordinate <strong><code>h</code></strong> so every point becomes <code>(x<sub>h</sub>, y<sub>h</sub>, h)</code> where:</p>
+    <div class="box formula" style="padding:3px 6px;">
+      <div class="math-line">x = <span class="frac"><span class="num">x<sub>h</sub></span><span class="den">h</span></span>, &nbsp; y = <span class="frac"><span class="num">y<sub>h</sub></span><span class="den">h</span></span> &nbsp; (choose <strong>h = 1</strong> &rarr; <strong>(x, y, 1)</strong>)</div>
+    </div>
+    <p class="text-xs text-muted mb-0">Infinite triples stand for the same point! E.g. <code>(2,1,1) = (4,2,2) = (6,3,3)</code> &rarr; all represent <strong>(2, 1)</strong>. If <code>h&prime; &ne; 1</code> after transforming, divide by <code>h&prime;</code> before plotting! (All Ch 5 affine transforms keep <code>h&prime;=1</code>.)</p>
+  </div>
+  <div class="fig">
+    <svg viewBox="0 0 245 78" width="245" height="78">
+      <line x1="25" y1="68" x2="215" y2="12" stroke="#2c4bb0" stroke-width="1.4" stroke-dasharray="4,2"/>
+      <line x1="15" y1="68" x2="232" y2="68" stroke="#64748b" stroke-width="1"/>
+      <line x1="88" y1="10" x2="88" y2="73" stroke="#0b726f" stroke-width="1.6"/>
+      <circle cx="25" cy="68" r="2.8" fill="#162a45"/>
+      <circle cx="88" cy="49" r="4" fill="#0b726f"/>
+      <circle cx="145" cy="32.5" r="3.2" fill="#2c4bb0"/>
+      <circle cx="202" cy="16" r="3.2" fill="#2c4bb0"/>
+      <text x="88" y="8" text-anchor="middle" font-size="6.4" font-weight="800" fill="#0b726f">h = 1 plane</text>
+      <text x="88" y="61" text-anchor="middle" font-size="5.8" font-weight="700" fill="#0b726f">(2,1,1)</text>
+      <text x="145" y="25" text-anchor="middle" font-size="5.8" fill="#2c4bb0">(4,2,2)</text>
+      <text x="202" y="10" text-anchor="middle" font-size="5.8" fill="#2c4bb0">(6,3,3)</text>
+      <text x="195" y="60" text-anchor="middle" font-size="6" fill="#475569">Same ray = same point!</text>
+    </svg>
+    <div class="fig-cap">Figure 5.1: Every point on the ray maps to (2,1) at h=1.</div>
+  </div>
+</div>
+
+<!-- The 3 Basic 3x3 Matrices + Inverses -->
+<div class="grid-3 mt-1">
+  <div class="card mb-0 center" style="padding:5px 6px;">
+    <div style="font-size:7.6pt;font-weight:800;color:var(--teal);margin-bottom:2px;">Translation &nbsp; T(t<sub>x</sub>, t<sub>y</sub>)</div>
+    <div class="mat-eq"><table class="mat sm"><tr><td>1</td><td>0</td><td>t<sub>x</sub></td></tr><tr><td>0</td><td>1</td><td>t<sub>y</sub></td></tr><tr><td>0</td><td>0</td><td>1</td></tr></table></div>
+    <div class="text-xs mt-1"><strong>Inv:</strong> <code>T(&minus;t<sub>x</sub>, &minus;t<sub>y</sub>)</code></div>
+  </div>
+  <div class="card mb-0 center" style="padding:5px 6px;">
+    <div style="font-size:7.6pt;font-weight:800;color:var(--indigo);margin-bottom:2px;">Rotation &nbsp; R(&theta;)</div>
+    <div class="mat-eq"><table class="mat sm"><tr><td>cos&theta;</td><td>&minus;sin&theta;</td><td>0</td></tr><tr><td>sin&theta;</td><td>cos&theta;</td><td>0</td></tr><tr><td>0</td><td>0</td><td>1</td></tr></table></div>
+    <div class="text-xs mt-1"><strong>Inv:</strong> <code>R(&minus;&theta;) = R<sup>T</sup>(&theta;)</code></div>
+  </div>
+  <div class="card mb-0 center" style="padding:5px 6px;">
+    <div style="font-size:7.6pt;font-weight:800;color:var(--green);margin-bottom:2px;">Scaling &nbsp; S(s<sub>x</sub>, s<sub>y</sub>)</div>
+    <div class="mat-eq"><table class="mat sm"><tr><td>s<sub>x</sub></td><td>0</td><td>0</td></tr><tr><td>0</td><td>s<sub>y</sub></td><td>0</td></tr><tr><td>0</td><td>0</td><td>1</td></tr></table></div>
+    <div class="text-xs mt-1"><strong>Inv:</strong> <code>S(1/s<sub>x</sub>, 1/s<sub>y</sub>)</code></div>
+  </div>
+</div>
+
+<div class="box example mt-1" style="padding:4px 8px;">
+  <div class="box-title">&#9658; Batch Trick (Ex 3.4) — Transform ALL Triangle Vertices in One Multiplication!</div>
+  <div class="math-line" style="font-size:8pt;">
+    <span class="mat-eq">
+      <table class="mat sm"><tr><td>1</td><td>0</td><td>3</td></tr><tr><td>0</td><td>1</td><td>2</td></tr><tr><td>0</td><td>0</td><td>1</td></tr></table>
+      &middot;
+      <table class="mat sm"><tr><td>1</td><td>4</td><td>2</td></tr><tr><td>1</td><td>1</td><td>3</td></tr><tr><td>1</td><td>1</td><td>1</td></tr></table>
+      =
+      <table class="mat sm"><tr><td>4</td><td>7</td><td>5</td></tr><tr><td>3</td><td>3</td><td>5</td></tr><tr><td>1</td><td>1</td><td>1</td></tr></table>
+      &nbsp;&rArr;&nbsp; A&prime;(4,3), B&prime;(7,3), C&prime;(5,5)!
+    </span>
+    <span class="text-xs text-muted" style="margin-left:8px;">(Column vectors standard in PHIGS/GKS; row vectors transpose: P&prime;<sup>T</sup> = P<sup>T</sup>R<sup>T</sup>.)</span>
+  </div>
+</div>
+
+<h2 class="sec" style="margin-top:8px;"><span class="sec-num">3</span> Composite Transformations (Section 5-3) <span class="sec-tag">Multiply Right &rarr; Left!</span></h2>
+
+<div class="box trap">
+  <div class="box-title">&#9888; #1 Exam Rule — Read Matrix Order RIGHT TO LEFT!</div>
+  To apply <strong>M<sub>1</sub> first, then M<sub>2</sub>, then M<sub>3</sub></strong> (with column vectors): &nbsp;
+  <strong>P&prime; = M<sub>3</sub> &middot; M<sub>2</sub> &middot; M<sub>1</sub> &middot; P</strong>. &nbsp; The <em>first</em> operation sits closest to <code>P</code> (on the right)!
+  <br><strong>Same-type pairs combine simply:</strong> &nbsp;
+  <code>T(t<sub>x2</sub>,t<sub>y2</sub>)&middot;T(t<sub>x1</sub>,t<sub>y1</sub>) = <strong>T(t<sub>x1</sub>+t<sub>x2</sub>, t<sub>y1</sub>+t<sub>y2</sub>)</strong></code> (add!) &nbsp;|&nbsp;
+  <code>R(&theta;<sub>2</sub>)&middot;R(&theta;<sub>1</sub>) = <strong>R(&theta;<sub>1</sub>+&theta;<sub>2</sub>)</strong></code> (add!) &nbsp;|&nbsp;
+  <code>S(s<sub>x2</sub>,s<sub>y2</sub>)&middot;S(s<sub>x1</sub>,s<sub>y1</sub>) = <strong>S(s<sub>x1</sub>s<sub>x2</sub>, s<sub>y1</sub>s<sub>y2</sub>)</strong></code> (multiply!).
+</div>
+
+<!-- 3-Step Sandwich Pattern -->
+<div class="grid-2 mt-1">
+  <div class="card mb-0">
+    <div class="card-head"><h3>General Pivot-Point Rotation</h3><span class="badge hot">T &middot; R &middot; T<sup>&minus;1</sup></span></div>
+    <p class="text-xs"><strong>3-Step Sandwich:</strong> (1) Move pivot <code>(x<sub>r</sub>,y<sub>r</sub>)</code> to origin &rarr; (2) Rotate &theta; &rarr; (3) Move pivot back!</p>
+    <div class="math-line" style="font-size:7.6pt;"><strong>R(x<sub>r</sub>,y<sub>r</sub>,&theta;) = T(x<sub>r</sub>,y<sub>r</sub>)&middot;R(&theta;)&middot;T(&minus;x<sub>r</sub>,&minus;y<sub>r</sub>)</strong></div>
+    <div class="center mt-1">
+      <div class="mat-eq"><table class="mat sm">
+        <tr><td>cos&theta;</td><td>&minus;sin&theta;</td><td>x<sub>r</sub>(1&minus;cos&theta;) + y<sub>r</sub>sin&theta;</td></tr>
+        <tr><td>sin&theta;</td><td>cos&theta;</td><td>y<sub>r</sub>(1&minus;cos&theta;) &minus; x<sub>r</sub>sin&theta;</td></tr>
+        <tr><td>0</td><td>0</td><td>1</td></tr>
+      </table></div>
+    </div>
+    <p class="text-xs text-muted mt-1 mb-0"><strong>Ex 4.2:</strong> Pivot <code>(2,1), &theta;=90&deg;</code> &rArr; <code>[[0,&minus;1,3],[1,0,&minus;1],[0,0,1]]</code>. Apply to <code>A(1,1)</code> &rarr; <strong>(2, 0)</strong> &#10003;</p>
+  </div>
+
+  <div class="card mb-0">
+    <div class="card-head"><h3>General Fixed-Point Scaling</h3><span class="badge hot">T &middot; S &middot; T<sup>&minus;1</sup></span></div>
+    <p class="text-xs"><strong>3-Step Sandwich:</strong> (1) Move fixed point <code>(x<sub>f</sub>,y<sub>f</sub>)</code> to origin &rarr; (2) Scale &rarr; (3) Move back!</p>
+    <div class="math-line" style="font-size:7.6pt;"><strong>S(x<sub>f</sub>,y<sub>f</sub>,s<sub>x</sub>,s<sub>y</sub>) = T(x<sub>f</sub>,y<sub>f</sub>)&middot;S(s<sub>x</sub>,s<sub>y</sub>)&middot;T(&minus;x<sub>f</sub>,&minus;y<sub>f</sub>)</strong></div>
+    <div class="center mt-1">
+      <div class="mat-eq"><table class="mat sm">
+        <tr><td>s<sub>x</sub></td><td>0</td><td>x<sub>f</sub>(1 &minus; s<sub>x</sub>)</td></tr>
+        <tr><td>0</td><td>s<sub>y</sub></td><td>y<sub>f</sub>(1 &minus; s<sub>y</sub>)</td></tr>
+        <tr><td>0</td><td>0</td><td>1</td></tr>
+      </table></div>
+    </div>
+    <p class="text-xs text-muted mt-1 mb-0"><strong>Ex 4.3:</strong> Fixed <code>(2,1), s=(2,2)</code> &rArr; <code>[[2,0,&minus;2],[0,2,&minus;1],[0,0,1]]</code>. <code>C(2,3)&rarr;(2,5)</code>; <code>(2,1)&rarr;(2,1)</code> &#10003;</p>
+  </div>
+</div>
+
+<!-- General Scaling Directions + Order Matters -->
+<div class="grid-55-45 mt-1">
+  <div class="card mb-0">
+    <div class="card-head"><h3>Scaling in General Directions (Angle &theta;)</h3><span class="badge core">R<sup>&minus;1</sup>&middot;S&middot;R</span></div>
+    <p class="text-xs">Align axes to scaling directions &rarr; scale <code>(s<sub>1</sub>, s<sub>2</sub>)</code> &rarr; rotate back! (Unit square becomes parallelogram!)</p>
+    <div class="center">
+      <div class="mat-eq"><table class="mat sm">
+        <tr><td>s<sub>1</sub>cos&sup2;&theta; + s<sub>2</sub>sin&sup2;&theta;</td><td>(s<sub>2</sub>&minus;s<sub>1</sub>)cos&theta;sin&theta;</td><td>0</td></tr>
+        <tr><td>(s<sub>2</sub>&minus;s<sub>1</sub>)cos&theta;sin&theta;</td><td>s<sub>1</sub>sin&sup2;&theta; + s<sub>2</sub>cos&sup2;&theta;</td><td>0</td></tr>
+        <tr><td>0</td><td>0</td><td>1</td></tr>
+      </table></div>
+    </div>
+    <p class="text-xs text-muted mt-1 mb-0"><strong>Ex 4.4:</strong> <code>&theta;=45&deg;, s<sub>1</sub>=1, s<sub>2</sub>=2</code> &rArr; <code>[[1.5,0.5],[0.5,1.5]]</code>. Unit square &rarr; <code>(0,0), (1.5,0.5), (2,2), (0.5,1.5)</code>.</p>
+  </div>
+
+  <div class="fig">
+    <svg viewBox="0 0 265 110" width="265" height="110">
+      <text x="132" y="11" text-anchor="middle" font-size="7.1" font-weight="800" fill="#a12b42">Order Matters! R&middot;T &ne; T&middot;R (Associative, NOT Commutative!)</text>
+      <!-- Panel (a) T then R -->
+      <line x1="60" y1="88" x2="122" y2="88" stroke="#94a3b8" stroke-width="0.9"/>
+      <line x1="60" y1="18" x2="60" y2="95" stroke="#94a3b8" stroke-width="0.9"/>
+      <polygon points="70,80 90,80 80,62" fill="none" stroke="#0b726f" stroke-width="1.2" stroke-dasharray="2,2"/>
+      <polygon points="48,70 48,50 30,60" fill="rgba(161,43,66,0.28)" stroke="#a12b42" stroke-width="1.3"/>
+      <text x="64" y="103" text-anchor="middle" font-size="6.1" font-weight="700" fill="#334155">(a) T(4,0) then R(90&deg;): (&minus;1,5),(&minus;1,7),(&minus;3,6)</text>
+      <!-- divider -->
+      <line x1="133" y1="18" x2="133" y2="92" stroke="#e2e8f0" stroke-width="1"/>
+      <!-- Panel (b) R then T -->
+      <line x1="150" y1="88" x2="245" y2="88" stroke="#94a3b8" stroke-width="0.9"/>
+      <line x1="175" y1="18" x2="175" y2="95" stroke="#94a3b8" stroke-width="0.9"/>
+      <polygon points="184,80 202,80 193,62" fill="none" stroke="#0b726f" stroke-width="1.2" stroke-dasharray="2,2"/>
+      <polygon points="205,80 205,62 187,71" fill="rgba(44,75,176,0.28)" stroke="#2c4bb0" stroke-width="1.3"/>
+      <text x="200" y="103" text-anchor="middle" font-size="6.1" font-weight="700" fill="#334155">(b) R(90&deg;) then T(4,0): (3,1),(3,3),(1,2)</text>
+    </svg>
+    <div class="fig-cap">Commutative exceptions: <strong>same-type pairs</strong> &amp; <strong>R + uniform S</strong> (s<sub>x</sub>=s<sub>y</sub>)!</div>
+  </div>
+</div>
+
+<!-- Efficiency, Rigid-Body & Small-Angle -->
+<div class="grid-3 mt-1">
+  <div class="card mb-0">
+    <div class="card-head"><h3>Efficiency (4m + 4a!)</h3><span class="badge teal">MCQ Gold</span></div>
+    <p class="text-xs mb-0">Full <code>3&times;3</code> multiply = <code>9 mult + 6 add</code>. Because bottom row is <code>(0,0,1)</code>, explicit form is just:<br>
+    <code>x&prime; = x&middot;rs<sub>xx</sub> + y&middot;rs<sub>xy</sub> + trs<sub>x</sub></code><br>
+    <code>y&prime; = x&middot;rs<sub>yx</sub> + y&middot;rs<sub>yy</sub> + trs<sub>y</sub></code><br>
+    &rArr; <strong>Max 4 mult + 4 add per point</strong> for <em>ANY</em> length sequence!<br>
+    <strong>Ex 4.6:</strong> <code>T(3,0)&middot;R(2,1,90&deg;)&middot;S(2,1,2,2) = [[0,&minus;2,7],[2,0,&minus;3],[0,0,1]]</code> &rarr; <code>A'(5,&minus;1), B'(5,5), C'(1,1)</code>.</p>
+  </div>
+
+  <div class="card mb-0">
+    <div class="card-head"><h3>Rigid-Body &amp; Orthogonal</h3><span class="badge core">Unit Rows</span></div>
+    <p class="text-xs mb-0">T + R only &rArr; upper-left <code>2&times;2</code> is <strong>orthogonal</strong>:<br>
+    &bull; Each row has <strong>length = 1</strong> (<code>r<sub>xx</sub>&sup2;+r<sub>xy</sub>&sup2;=1</code>).<br>
+    &bull; Rows are <strong>&perp;</strong> (dot product <code>= 0</code>).<br>
+    <strong>Shortcut:</strong> Given target orthonormal axes <strong>u&prime;, v&prime;</strong>, place them as rows of <code>R</code> (maps <code>u&prime;&rarr;x, v&prime;&rarr;y</code>); use <strong><code>R<sup>T</sup></code></strong> to align object to <code>u&prime;, v&prime;</code> (no <code>arctan</code> needed!). <em>Ex: u&prime;=(0.8,0.6), v&prime;=(&minus;0.6,0.8).</em></p>
+  </div>
+
+  <div class="card mb-0">
+    <div class="card-head"><h3>Small-Angle Approximation</h3><span class="badge">Drift Warning</span></div>
+    <p class="text-xs mb-0">For <code>&theta; &lt; 10&deg;</code>: <code>cos&theta; &approx; 1</code>, <code>sin&theta; &approx; &theta;</code> (rad):<br>
+    <code>x&prime; = x &minus; y sin&theta;, &nbsp; y&prime; = x sin&theta; + y</code> (just <strong>2 mult + 2 add</strong>!).<br>
+    <strong>Trap:</strong> Each step multiplies radius by <strong><code>&radic;(1 + sin&sup2;&theta;)</code></strong> &rarr; spirals outward! <strong>Ex 4.8:</strong> <code>5&deg; &times; 72</code> steps &rarr; <code>1.00379<sup>72</sup> = <strong>1.31 (+31% drift!)</strong></code>. Fix: reset positions periodically.</p>
+  </div>
+</div>
+
+<!-- General Composite Matrix Note -->
+<div class="box intuition mt-1 mb-0">
+  <div class="box-title">&#9679; Remember the General Pattern (Eq. 5-37 &amp; 5-38) + C Code Flow</div>
+  Any composite of T, R, S collapses to <code>[[rs<sub>xx</sub>, rs<sub>xy</sub>, trs<sub>x</sub>], [rs<sub>yx</sub>, rs<sub>yy</sub>, trs<sub>y</sub>], [0, 0, 1]]</code>. In C code (Alg. 4.2): initialize <code>theMatrix = I</code> &rarr; for each transform call <code>preMultiply(m, theMatrix)</code> &rarr; transform each vertex using a <strong><code>tmp</code> variable for new <code>x</code></strong> so old <code>x</code> isn't overwritten before computing <code>y</code>!
+</div>
+
+<!-- ==================== PAGE 3 ==================== -->
+<div class="page-break"></div>
+
+<h2 class="sec"><span class="sec-num">4</span> Reflection &amp; Shear (Section 5-4) <span class="sec-tag">Mirror &amp; Slant</span></h2>
+
+<h3 class="sub">Reflection — Rotate 180&deg; About an Axis (determinant = &minus;1; reverses orientation!)</h3>
+<table class="compact">
+  <thead><tr><th style="width:20%;">Reflection Axis</th><th style="width:18%;">Coordinate Rule</th><th style="width:22%;">3&times;3 Matrix</th><th style="width:40%;">Triangle Ex 5.1: A(1,1), B(4,1), C(2,3)</th></tr></thead>
+  <tbody>
+    <tr><td><strong>x-axis (y = 0)</strong></td><td>(x, &minus;y)</td><td><code>diag(1, &minus;1, 1)</code></td><td>(1, &minus;1), (4, &minus;1), (2, &minus;3) <em>(swings in 3D!)</em></td></tr>
+    <tr><td><strong>y-axis (x = 0)</strong></td><td>(&minus;x, y)</td><td><code>diag(&minus;1, 1, 1)</code></td><td>(&minus;1, 1), (&minus;4, 1), (&minus;2, 3) <em>(swings in 3D!)</em></td></tr>
+    <tr><td><strong>Origin (0, 0)</strong></td><td>(&minus;x, &minus;y)</td><td><code>diag(&minus;1, &minus;1, 1)</code></td><td>(&minus;1, &minus;1), (&minus;4, &minus;1), (&minus;2, &minus;3) <strong>= R(180&deg;)!</strong></td></tr>
+    <tr><td><strong>Line y = x</strong></td><td>(y, x) <em>(swap)</em></td><td><code>[[0,1,0],[1,0,0],[0,0,1]]</code></td><td>(1, 1) fixed!, (1, 4), (3, 2)</td></tr>
+    <tr><td><strong>Line y = &minus;x</strong></td><td>(&minus;y, &minus;x) <em>(swap &amp; &minus;)</em></td><td><code>[[0,&minus;1,0],[&minus;1,0,0],[0,0,1]]</code></td><td>(&minus;1, &minus;1), (&minus;1, &minus;4), (&minus;3, &minus;2)</td></tr>
+  </tbody>
+</table>
+
+<div class="box intuition" style="padding:5px 8px;">
+  <div class="box-title">&#9679; General Line Reflection y = mx + b (5-Step Sandwich!)</div>
+  <strong>M = T(0, b) &middot; R(&alpha;) &middot; M<sub>x</sub> &middot; R(&minus;&alpha;) &middot; T(0, &minus;b)</strong>, where <code>&alpha; = arctan(m)</code>.
+  <em>(For <code>y = x</code>: <code>R(45&deg;)&middot;M<sub>x</sub>&middot;R(&minus;45&deg;)</code>, or <code>R(90&deg;)&middot;M<sub>x</sub></code>!)</em>
+  <strong>Ex 5.2 (y = x + 1):</strong> <code>T(0,1)&middot;M<sub>y=x</sub>&middot;T(0,&minus;1)</code> &rArr; <code>A(1,1)&rarr;(0,2), B(4,1)&rarr;(0,5), C(2,3)&rarr;(2,3)</code> (C lies on line, stays fixed!).
+  <em>Tip: reflection about any point (x<sub>rfl</sub>, y<sub>rfl</sub>) = 180&deg; pivot rotation!</em>
+</div>
+
+<h3 class="sub">Shear — Sliding Layers Like a Deck of Cards (Area Preserved! det = 1)</h3>
+<div class="grid-3">
+  <div class="card mb-0 center">
+    <div style="font-size:7.6pt;font-weight:800;color:var(--amber);">x-Shear (about x-axis)</div>
+    <div class="mat-eq mt-1"><table class="mat sm"><tr><td>1</td><td>sh<sub>x</sub></td><td>0</td></tr><tr><td>0</td><td>1</td><td>0</td></tr><tr><td>0</td><td>0</td><td>1</td></tr></table></div>
+    <div class="text-xs mt-1"><code>x&prime; = x + sh<sub>x</sub>&middot;y, &nbsp; y&prime; = y</code><br><em>Ex sh<sub>x</sub>=2:</em> (3,1), (6,1), (8,3)</div>
+  </div>
+  <div class="card mb-0 center">
+    <div style="font-size:7.6pt;font-weight:800;color:var(--amber);">x-Shear (about y = y<sub>ref</sub>)</div>
+    <div class="mat-eq mt-1"><table class="mat sm"><tr><td>1</td><td>sh<sub>x</sub></td><td>&minus;sh<sub>x</sub>y<sub>ref</sub></td></tr><tr><td>0</td><td>1</td><td>0</td></tr><tr><td>0</td><td>0</td><td>1</td></tr></table></div>
+    <div class="text-xs mt-1"><code>x&prime; = x + sh<sub>x</sub>(y &minus; y<sub>ref</sub>)</code><br><em>Ex sh<sub>x</sub>=0.5, y<sub>ref</sub>=&minus;1:</em> (2,1),(5,1),(4,3)</div>
+  </div>
+  <div class="card mb-0 center">
+    <div style="font-size:7.6pt;font-weight:800;color:var(--amber);">y-Shear (about x = x<sub>ref</sub>)</div>
+    <div class="mat-eq mt-1"><table class="mat sm"><tr><td>1</td><td>0</td><td>0</td></tr><tr><td>sh<sub>y</sub></td><td>1</td><td>&minus;sh<sub>y</sub>x<sub>ref</sub></td></tr><tr><td>0</td><td>0</td><td>1</td></tr></table></div>
+    <div class="text-xs mt-1"><code>y&prime; = y + sh<sub>y</sub>(x &minus; x<sub>ref</sub>)</code><br><em>Ex sh<sub>y</sub>=0.5, x<sub>ref</sub>=0:</em> (1,1.5),(4,3),(2,4)</div>
+  </div>
+</div>
+
+<!-- Section 5: Coordinate Systems (5-5) -->
+<h2 class="sec"><span class="sec-num">5</span> Changing Coordinate Systems (Section 5-5) <span class="sec-tag">Move Frame, Not Object!</span></h2>
+
+<div class="grid-60-40">
+  <div>
+    <p class="text-sm"><strong>Intuition:</strong> Stand still while a friend walks to <code>(x<sub>0</sub>, y<sub>0</sub>)</code> and turns by <code>+&theta;</code>. From <em>their</em> perspective, you appear shifted by <code>(&minus;x<sub>0</sub>, &minus;y<sub>0</sub>)</code> and turned by <code>&minus;&theta;</code>! <strong>Rule: Axes move one way &rarr; coordinates change the opposite way!</strong></p>
+    <div class="box formula" style="padding:4px 7px;">
+      <div class="math-line" style="font-size:8.1pt;"><strong>M<sub>xy, x&prime;y&prime;</sub> = R(&minus;&theta;) &middot; T(&minus;x<sub>0</sub>, &minus;y<sub>0</sub>)</strong></div>
+    </div>
+    <p class="text-xs mb-0"><strong>Alternative — Given vector V along +y&prime; axis (no angle!):</strong><br>
+    1. Unit vector along y&prime;: <strong><code>v = V / |V| = (v<sub>x</sub>, v<sub>y</sub>)</code></strong> (or <code>(P<sub>1</sub>&minus;P<sub>0</sub>)/|P<sub>1</sub>&minus;P<sub>0</sub>|</code>).<br>
+    2. Rotate <code>v</code> 90&deg; CW for x&prime;: <strong><code>u = (v<sub>y</sub>, &minus;v<sub>x</sub>) = (u<sub>x</sub>, u<sub>y</sub>)</code></strong>.<br>
+    3. Rotation rows: <code>R = [[u<sub>x</sub>, u<sub>y</sub>, 0], [v<sub>x</sub>, v<sub>y</sub>, 0], [0, 0, 1]]</code> &rarr; <code>M = R &middot; T(&minus;x<sub>0</sub>, &minus;y<sub>0</sub>)</code>.<br>
+    <strong>Ex 6.1:</strong> Origin <code>(4,3), &theta;=30&deg;</code>, <code>P(6,5)</code> &rarr; translate <code>(2,2)</code> &rarr; rotate <code>&minus;30&deg;</code> &rarr; <strong>(2.732, 0.732)</strong>! (Check: both lengths = <code>2.83</code> &#10003;)</p>
+  </div>
+  <div class="fig">
+    <svg viewBox="0 0 230 116" width="230" height="116">
+      <defs><marker id="ax" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0,0 L5,2.5 L0,5 z" fill="#334155"/></marker>
+      <marker id="ax2" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0,0 L5,2.5 L0,5 z" fill="#2c4bb0"/></marker></defs>
+      <!-- xy axes -->
+      <line x1="22" y1="98" x2="210" y2="98" stroke="#334155" stroke-width="1.2" marker-end="url(#ax)"/>
+      <line x1="22" y1="98" x2="22" y2="12" stroke="#334155" stroke-width="1.2" marker-end="url(#ax)"/>
+      <text x="214" y="101" font-size="6.8" font-weight="700">x</text>
+      <text x="16" y="14" font-size="6.8" font-weight="700">y</text>
+      <!-- x'y' axes at (105,66) rotated 30 deg -->
+      <line x1="105" y1="66" x2="188" y2="18" stroke="#2c4bb0" stroke-width="1.4" marker-end="url(#ax2)"/>
+      <line x1="105" y1="66" x2="72" y2="9" stroke="#2c4bb0" stroke-width="1.4" marker-end="url(#ax2)"/>
+      <line x1="105" y1="66" x2="165" y2="66" stroke="#94a3b8" stroke-width="0.8" stroke-dasharray="3,2"/>
+      <path d="M128,66 A23,23 0 0,0 125,54" fill="none" stroke="#a85605" stroke-width="1.1"/>
+      <text x="135" y="61" font-size="6.4" font-weight="700" fill="#a85605">&theta;=30&deg;</text>
+      <circle cx="105" cy="66" r="3" fill="#2c4bb0"/>
+      <text x="108" y="77" font-size="6" font-weight="700" fill="#2c4bb0">(x<tspan baseline-shift="sub" font-size="4.6">0</tspan>,y<tspan baseline-shift="sub" font-size="4.6">0</tspan>)=(4,3)</text>
+      <text x="193" y="18" font-size="6.6" font-weight="800" fill="#2c4bb0">x&prime;</text>
+      <text x="64" y="14" font-size="6.6" font-weight="800" fill="#2c4bb0">y&prime;</text>
+      <!-- Point P -->
+      <circle cx="152" cy="24" r="3.5" fill="#19684a"/>
+      <text x="158" y="18" font-size="6.3" font-weight="800" fill="#19684a">P(6,5)</text>
+      <rect x="164" y="34" width="54" height="10" rx="2" fill="rgba(255,255,255,0.92)"/>
+      <text x="191" y="41.5" text-anchor="middle" font-size="5.8" font-weight="700" fill="#19684a">&rarr;(2.73,0.73)</text>
+    </svg>
+    <div class="fig-cap">Figure 5.2: Superimpose x&prime;y&prime; onto xy via R(&minus;&theta;)&middot;T(&minus;x<sub>0</sub>,&minus;y<sub>0</sub>).</div>
+  </div>
+</div>
+
+<!-- Section 6: Affine Transformations (5-6) -->
+<h2 class="sec"><span class="sec-num">6</span> Affine Transformations (Section 5-6) <span class="sec-tag">Preserves Parallel Lines!</span></h2>
+
+<div class="grid-55-45">
+  <div>
+    <p class="text-sm"><strong>Definition:</strong> New coordinates are <strong>linear functions of old + constant</strong> (last row is ALWAYS <code>0, 0, 1</code>!):<br>
+    <span class="math-inline"><strong>x&prime; = a<sub>xx</sub>x + a<sub>xy</sub>y + b<sub>x</sub>, &nbsp; y&prime; = a<sub>yx</sub>x + a<sub>yy</sub>y + b<sub>y</sub></strong></span></p>
+    <ul class="text-xs">
+      <li>Includes <strong>ALL 5</strong> transforms (T, R, S, Reflection, Shear) + coordinate changes!</li>
+      <li><strong>Always preserves:</strong> <strong>parallel lines</strong> &amp; <strong>finiteness of points</strong>.</li>
+      <li><strong>Area scales by:</strong> <strong><code>|det| = |a<sub>xx</sub>a<sub>yy</sub> &minus; a<sub>xy</sub>a<sub>yx</sub>|</code></strong>. <em>(Ex 7.1: <code>det = 0.75</code> &rArr; triangle area <code>3 &rarr; 2.25</code>!)</em></li>
+      <li><strong>Image tip:</strong> Use <strong>inverse affine map</strong> from output pixels to source pixels to avoid holes!</li>
+    </ul>
+  </div>
+  <table class="compact mb-0">
+    <thead><tr><th>Transform</th><th>Len</th><th>Ang</th><th>// Lines</th><th>Area &times;</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Translation</strong></td><td class="ok">Kept</td><td class="ok">Kept</td><td class="ok">Kept</td><td>1</td></tr>
+      <tr><td><strong>Rotation</strong></td><td class="ok">Kept</td><td class="ok">Kept</td><td class="ok">Kept</td><td>1</td></tr>
+      <tr><td><strong>Reflection</strong></td><td class="ok">Kept</td><td class="ok">Kept</td><td class="ok">Kept</td><td>1</td></tr>
+      <tr><td><strong>Uniform Scale</strong></td><td class="no">Chg</td><td class="ok">Kept</td><td class="ok">Kept</td><td>s&sup2;</td></tr>
+      <tr><td><strong>Diff. Scale</strong></td><td class="no">Chg</td><td class="no">Chg</td><td class="ok">Kept</td><td>s<sub>x</sub>s<sub>y</sub></td></tr>
+      <tr><td><strong>Shear</strong></td><td class="no">Chg</td><td class="no">Chg</td><td class="ok">Kept</td><td>1</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ==================== PAGE 4 ==================== -->
+<div class="page-break"></div>
+
+<h2 class="sec"><span class="sec-num">7</span> PHIGS Transformation Functions &amp; Raster Methods (Sections 5-7 &amp; 5-8) <span class="sec-tag">Software + Pixel Blocks</span></h2>
+
+<div class="grid-55-45">
+  <div class="card mb-0">
+    <div class="card-head"><h3>PHIGS Functions (Section 5-7)</h3><span class="badge core">7 Functions</span></div>
+    <table class="compact mb-0">
+      <thead><tr><th>Function</th><th>What It Builds / Does</th></tr></thead>
+      <tbody>
+        <tr><td><code>translate(tv, mat)</code></td><td>3&times;3 translation matrix <code>T(t<sub>x</sub>, t<sub>y</sub>)</code></td></tr>
+        <tr><td><code>rotate(theta, mat)</code></td><td>3&times;3 rotation about origin</td></tr>
+        <tr><td><code>scale(sv, mat)</code></td><td>3&times;3 scaling about origin</td></tr>
+        <tr><td><code>composeMatrix(m2, m1, out)</code></td><td><code>M<sub>out</sub> = M<sub>2</sub> &middot; M<sub>1</sub></code></td></tr>
+        <tr><td><code>buildTransformationMatrix</code><br><span class="text-xs text-muted">(ref, tv, &theta;, sv, m)</span></td><td><strong>Fixed order: S &rarr; R &rarr; T</strong> about <code>ref</code>!</td></tr>
+        <tr><td><code>composeTransformationMatrix</code><br><span class="text-xs text-muted">(mIn, ref, tv, &theta;, sv, mOut)</span></td><td>Any custom order concatenated w/ <code>mIn</code></td></tr>
+        <tr><td><code>transformPoint(in, mat, out)</code></td><td>Applies 3&times;3 matrix to a point</td></tr>
+      </tbody>
+    </table>
+    <p class="text-xs text-muted mt-1 mb-0"><em>Trick:</em> Use <code>sv=(1,1)</code> to turn off scaling, <code>&theta;=0</code> for no rotation, <code>tv=(0,0)</code> for no shift!</p>
+  </div>
+
+  <div class="card mb-0">
+    <div class="card-head"><h3>Raster Ops: bitBlt &amp; pixBlt (Section 5-8)</h3><span class="badge teal">Fast Blocks!</span></div>
+    <p class="text-xs mb-0">Manipulate rectangular pixel blocks directly in frame buffer! <strong><code>bitBlt</code></strong> = 1 bpp (bilevel); <strong><code>pixBlt</code></strong> = multi-bpp. Ops: <code>read</code>, <code>write</code>, <code>copy</code>.</p>
+    <table class="compact mt-1 mb-0">
+      <thead><tr><th>Mode (Src 1010, Dst 1100)</th><th>Result</th><th>Why Used</th></tr></thead>
+      <tbody>
+        <tr><td><strong>replace</strong></td><td><code>1010</code></td><td>Overwrites destination</td></tr>
+        <tr><td><strong>AND</strong></td><td><code>1000</code></td><td>Keeps only 1s in both</td></tr>
+        <tr><td><strong>OR</strong></td><td><code>1110</code></td><td>Sets pixel if either is 1</td></tr>
+        <tr><td><strong>XOR</strong></td><td><code>0110</code></td><td><strong>2&times; XOR = restores <code>1100</code>!</strong></td></tr>
+      </tbody>
+    </table>
+    <p class="text-xs text-muted mt-1 mb-0"><strong>90&deg; CCW block rotation:</strong> Reverse each row &rarr; Transpose (<code>b[n&minus;j+1][i] = a[i][j]</code>).<br>
+    <strong>180&deg; rotation:</strong> Reverse each row &rarr; Reverse row order.<br>
+    <strong>Other angles / scaling:</strong> Weighted <strong>area-overlap average</strong>! <em>(Ex 9.3: 0.5&middot;100 + 0.3&middot;200 + 0.2&middot;50 = <strong>120</strong>; half-scale (80+120+160+200)/4 = <strong>140</strong>.)</em></p>
+  </div>
+</div>
+
+<!-- Master Practice Problems (Solved!) -->
+<h2 class="sec"><span class="sec-num">8</span> High-Yield Exam Practice Problems (Solved Step-by-Step) <span class="sec-tag">From Ch 5 PDF P1–P8</span></h2>
+
+<div class="box example">
+  <div class="grid-2 text-xs">
+    <div>
+      <p><strong>P1. Translate (0,0), (4,0), (4,3) by (&minus;2, 5):</strong><br>&rArr; Add (&minus;2,5) to each: <strong>(&minus;2,5), (2,5), (2,8)</strong>.</p>
+      <p><strong>P2. Rotate (3,4) by &minus;90&deg; about origin:</strong> <code>cos=0, sin=&minus;1</code><br>&rArr; <code>x&prime; = 3(0)&minus;4(&minus;1) = 4</code>, <code>y&prime; = 3(&minus;1)+4(0) = &minus;3</code> &rArr; <strong>(4, &minus;3)</strong>.</p>
+      <p><strong>P3. Scale (1,1),(3,1),(3,2),(1,2) by s=(2,3), fixed (1,1):</strong><br>&rArr; <code>x&prime;=1+(x&minus;1)&middot;2, y&prime;=1+(y&minus;1)&middot;3</code> &rArr; <strong>(1,1),(5,1),(5,4),(1,4)</strong>.</p>
+      <p class="mb-0"><strong>P4. 90&deg; rotation matrix about (1,1); apply to (3,1):</strong><br>Last col: <code>1(1&minus;0)+1(1)=2</code>, <code>1(1&minus;0)&minus;1(1)=0</code> &rArr; <code>[[0,&minus;1,2],[1,0,0],[0,0,1]]</code>; <code>(3,1) &rarr;</code> <strong>(1, 3)</strong>.</p>
+    </div>
+    <div>
+      <p><strong>P5. Reflect (2,5) about y = &minus;x:</strong><br>&rArr; Swap &amp; negate: <strong>(&minus;5, &minus;2)</strong>.</p>
+      <p><strong>P6. Shear (2,3) with sh<sub>x</sub>=&minus;1 about x-axis:</strong><br>&rArr; <code>x&prime; = 2 + (&minus;1)(3) = &minus;1</code>, <code>y&prime;=3</code> &rArr; <strong>(&minus;1, 3)</strong>.</p>
+      <p><strong>P7. New frame at (2,1), &theta;=90&deg;. Find (2,4) in x&prime;y&prime;:</strong><br>Translate: <code>(2&minus;2, 4&minus;1) = (0,3)</code>. Rotate <code>&minus;90&deg;</code>: <code>x&prime;=0(0)+3(1)=3, y&prime;=0</code> &rArr; <strong>(3, 0)</strong>.</p>
+      <p class="mb-0"><strong>P8. 3&times;3 pixel block rotated 180&deg;:</strong><br>&rArr; <strong>Bottom-right pixel</strong> moves to top-left corner!</p>
+    </div>
+  </div>
+</div>
+
+<!-- Quick-Fire Active Recall -->
+<h2 class="sec"><span class="sec-num">9</span> Quick-Fire Active Recall &amp; Viva Bank <span class="sec-tag">10 High-Yield Questions</span></h2>
+<div class="box recall" style="padding:5px 8px;margin:4px 0;">
+  <div class="grid-2">
+    <div>
+      <div class="qa-item" style="padding:2px 0;font-size:7.4pt;"><span class="q">Q1. Why use homogeneous coordinates (x, y, 1)?</span><br><span class="a">Converts translation (addition) into matrix multiplication so ALL transforms are 3&times;3 and concatenate into one matrix.</span></div>
+      <div class="qa-item" style="padding:2px 0;font-size:7.4pt;"><span class="q">Q2. Order to multiply M<sub>1</sub> then M<sub>2</sub> then M<sub>3</sub>?</span><br><span class="a">Right to left: <code>M<sub>3</sub> &middot; M<sub>2</sub> &middot; M<sub>1</sub> &middot; P</code>.</span></div>
+      <div class="qa-item" style="padding:2px 0;font-size:7.4pt;"><span class="q">Q3. When do two transforms commute?</span><br><span class="a">Same-type pairs (T&middot;T, R&middot;R, S&middot;S) &amp; Rotation + Uniform Scaling.</span></div>
+      <div class="qa-item" style="padding:2px 0;font-size:7.4pt;"><span class="q">Q4. Max arithmetic cost per point after concatenation?</span><br><span class="a"><strong>4 multiplications + 4 additions!</strong> (vs. 9m+6a full 3&times;3).</span></div>
+      <div class="qa-item" style="padding:2px 0;font-size:7.4pt;"><span class="q">Q5. Properties of a rigid-body matrix?</span><br><span class="a">T + R only; preserves lengths &amp; angles; upper-left 2&times;2 is orthogonal (unit rows, dot=0).</span></div>
+    </div>
+    <div>
+      <div class="qa-item" style="padding:2px 0;font-size:7.4pt;"><span class="q">Q6. Which reflection equals R(180&deg;)?</span><br><span class="a">Reflection about the origin <code>diag(&minus;1, &minus;1, 1)</code>!</span></div>
+      <div class="qa-item" style="padding:2px 0;font-size:7.4pt;"><span class="q">Q7. Change of frame matrix (origin x<sub>0</sub>,y<sub>0</sub>, angle &theta;)?</span><br><span class="a"><code>R(&minus;&theta;) &middot; T(&minus;x<sub>0</sub>, &minus;y<sub>0</sub>)</code> (move axes opposite way!).</span></div>
+      <div class="qa-item" style="padding:2px 0;font-size:7.4pt;"><span class="q">Q8. What do ALL affine transforms preserve?</span><br><span class="a">Parallel lines &amp; finiteness of points (Area &times; |det|).</span></div>
+      <div class="qa-item" style="padding:2px 0;font-size:7.4pt;"><span class="q">Q9. Order inside PHIGS buildTransformationMatrix?</span><br><span class="a">Always <strong>Scale &rarr; Rotate &rarr; Translate</strong>.</span></div>
+      <div class="qa-item" style="padding:2px 0;font-size:7.4pt;"><span class="q">Q10. Why does XOR mode shine in raster animation?</span><br><span class="a">Applying XOR twice restores original background pixels with zero damage!</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Master Ch 5 Formula Strip -->
+<div class="sprint-band" style="padding:5.5px 10px;margin-top:5px;">
+  <h3>Last-60-Seconds Lock-In · Chapter 5 Formula Strip</h3>
+  <ul>
+    <li><strong>Basics:</strong> <code>T</code> adds <code>(t<sub>x</sub>,t<sub>y</sub>)</code> &nbsp;|&nbsp; <code>R(&theta;)</code> = <code>[c,&minus;s; s,c]</code> &nbsp;|&nbsp; <code>S</code> = <code>diag(s<sub>x</sub>,s<sub>y</sub>)</code> &nbsp;|&nbsp; Inverses: <code>T(&minus;t<sub>x</sub>,&minus;t<sub>y</sub>), R(&minus;&theta;)=R<sup>T</sup>, S(1/s<sub>x</sub>,1/s<sub>y</sub>)</code>.</li>
+    <li><strong>Sandwiches:</strong> Pivot <code>R = T(p)R(&theta;)T(&minus;p)</code> &nbsp;|&nbsp; Fixed <code>S = T(f)S T(&minus;f)</code> &nbsp;|&nbsp; Gen Scale <code>R<sup>&minus;1</sup>SR</code> &nbsp;|&nbsp; Line Refl <code>T(0,b)R(&alpha;)M<sub>x</sub>R(&minus;&alpha;)T(0,&minus;b)</code>.</li>
+    <li><strong>Refl / Shear:</strong> x: <code>(x,&minus;y)</code> · y: <code>(&minus;x,y)</code> · O: <code>(&minus;x,&minus;y)</code> · y=x: <code>(y,x)</code> · y=&minus;x: <code>(&minus;y,&minus;x)</code> &nbsp;|&nbsp; x-shear: <code>x+sh<sub>x</sub>(y&minus;y<sub>ref</sub>)</code> · y-shear: <code>y+sh<sub>y</sub>(x&minus;x<sub>ref</sub>)</code>.</li>
+    <li><strong>Frame / Affine / Raster:</strong> <code>M = R(&minus;&theta;)T(&minus;x<sub>0</sub>,&minus;y<sub>0</sub>)</code> (or <code>v=V/|V|, u=(v<sub>y</sub>,&minus;v<sub>x</sub>)</code>) &nbsp;|&nbsp; Affine keeps // lines, Area &times; |det| &nbsp;|&nbsp; 90&deg; CCW block = rev rows + transpose!</li>
+  </ul>
+</div>
+</body>
+</html>
