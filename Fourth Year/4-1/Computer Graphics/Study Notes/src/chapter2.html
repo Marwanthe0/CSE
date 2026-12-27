@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Chapter 2 — Video Display Devices, Input/Output &amp; Graphics Software</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="running-meta">
+  <span class="running-chapter">Chapter 2 · Video Display Devices, I/O &amp; Graphics Software</span>
+  <span class="running-subtitle">Exam-Ready Study Notes · Based on Chapter_2.pdf (pp. 7–26)</span>
+</div>
+
+<!-- ==================== PAGE 1 ==================== -->
+<div class="hero">
+  <div class="hero-kicker">Chapter 2 of 4 Exam Chapters · Hardware &amp; Systems</div>
+  <h1>Video Display Devices, Scan Systems,<br>I/O Devices &amp; Graphics Software</h1>
+  <div class="lead">Follow one pixel from your program all the way to glowing phosphor on screen — every CRT part, flat-panel display, raster vs. random scan architecture, 10 input devices, printers, coordinate pipeline, and GKS/PHIGS made crystal clear.</div>
+  <div class="hero-pills">
+    <span class="pill">Read time: ~20 min</span>
+    <span class="pill">Source: Chapter_2.pdf (20 pp.)</span>
+    <span class="pill">Exam Weight: Diagrams · Comparisons · Definitions · MCQs</span>
+    <span class="pill">Bonus: Original PDF typos fixed &amp; flagged</span>
+  </div>
+</div>
+
+<!-- Mental Map -->
+<div class="fig">
+  <svg viewBox="0 0 700 80" width="700" height="80">
+    <defs>
+      <marker id="ma" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 z" fill="#162a45"/>
+      </marker>
+    </defs>
+    <text x="350" y="13" text-anchor="middle" font-size="8.4" font-weight="800" fill="#162a45">CHAPTER 2 MENTAL MAP — Follow the Signal From Human Hand to Light on Screen (and Paper!)</text>
+    <rect x="10" y="24" width="112" height="44" rx="7" fill="#fef6e7" stroke="#a85605" stroke-width="1.2"/>
+    <text x="66" y="41" text-anchor="middle" font-size="8" font-weight="800" fill="#a85605">1. Input Devices</text>
+    <text x="66" y="52" text-anchor="middle" font-size="6.6" fill="#475569">Keyboard · Mouse · Tablet</text>
+    <text x="66" y="61" text-anchor="middle" font-size="6.6" fill="#475569">Light Pen · Touch · Voice</text>
+
+    <line x1="122" y1="46" x2="145" y2="46" stroke="#162a45" stroke-width="1.4" marker-end="url(#ma)"/>
+
+    <rect x="147" y="24" width="124" height="44" rx="7" fill="#eef2fc" stroke="#2c4bb0" stroke-width="1.2"/>
+    <text x="209" y="41" text-anchor="middle" font-size="8" font-weight="800" fill="#2c4bb0">2. Software &amp; Coords</text>
+    <text x="209" y="52" text-anchor="middle" font-size="6.6" fill="#475569">GKS / PHIGS · MC→WC</text>
+    <text x="209" y="61" text-anchor="middle" font-size="6.6" fill="#475569">→NC→DC · Scan Convert</text>
+
+    <line x1="271" y1="46" x2="294" y2="46" stroke="#162a45" stroke-width="1.4" marker-end="url(#ma)"/>
+
+    <rect x="296" y="24" width="118" height="44" rx="7" fill="#f5effa" stroke="#663894" stroke-width="1.2"/>
+    <text x="355" y="41" text-anchor="middle" font-size="8" font-weight="800" fill="#663894">3. Memory + Control</text>
+    <text x="355" y="52" text-anchor="middle" font-size="6.6" fill="#475569">Frame Buffer (pixels) OR</text>
+    <text x="355" y="61" text-anchor="middle" font-size="6.6" fill="#475569">Display List (lines) + Ctrl</text>
+
+    <line x1="414" y1="46" x2="437" y2="46" stroke="#162a45" stroke-width="1.4" marker-end="url(#ma)"/>
+
+    <rect x="439" y="24" width="132" height="44" rx="7" fill="#ecf7f6" stroke="#0b726f" stroke-width="1.2"/>
+    <text x="505" y="41" text-anchor="middle" font-size="8" font-weight="800" fill="#0b726f">4. Display Devices</text>
+    <text x="505" y="52" text-anchor="middle" font-size="6.6" fill="#475569">CRT (Mono/Color) · Flat Panel</text>
+    <text x="505" y="61" text-anchor="middle" font-size="6.6" fill="#475569">(Plasma · EL · LED · LCD)</text>
+
+    <line x1="571" y1="46" x2="594" y2="46" stroke="#162a45" stroke-width="1.4" marker-end="url(#ma)"/>
+
+    <rect x="596" y="24" width="94" height="44" rx="7" fill="#ecf7f1" stroke="#19684a" stroke-width="1.2"/>
+    <text x="643" y="41" text-anchor="middle" font-size="8" font-weight="800" fill="#19684a">5. Hard Copy</text>
+    <text x="643" y="52" text-anchor="middle" font-size="6.6" fill="#475569">Impact &amp; Non-Impact</text>
+    <text x="643" y="61" text-anchor="middle" font-size="6.6" fill="#475569">Printers / Plotters</text>
+  </svg>
+</div>
+
+<!-- Section 1: Interactive Graphics Display & CRT -->
+<h2 class="sec"><span class="sec-num">1</span> How an Interactive Graphics Display Works <span class="sec-tag">3 Core Parts</span></h2>
+
+<div class="grid-55-45">
+  <div class="card mb-0">
+    <div class="card-head"><h3>The 3 Essential Components</h3><span class="badge core">Easy 3-Mark Q</span></div>
+    <ol>
+      <li><strong>Frame Buffer (Digital Memory):</strong> Stores the displayed image as a <strong>matrix of intensity values</strong> (binary numbers) representing a rectangular array of <strong>pixels</strong>.</li>
+      <li><strong>Monitor:</strong> Output device (classically CRT-based) that turns electrical video signals into visible light.</li>
+      <li><strong>Display Controller:</strong> Simple hardware interface that reads successive bytes from the frame buffer and converts them into video signals sent to the monitor.</li>
+    </ol>
+    <p class="text-sm mb-0"><strong>Pixel (Picture Element):</strong> Smallest addressable screen element. For simple B&amp;W images: <code>0</code> = black, <code>1</code> = white. To change the picture, simply modify the frame buffer contents!</p>
+  </div>
+  <div class="box intuition" style="margin-top:0;">
+    <div class="box-title">&#9679; Everyday Analogy — Stadium Flip-Cards</div>
+    Imagine a giant stadium where every seat holds a card (<strong>pixel</strong>). The seating chart notebook is the <strong>frame buffer</strong> (0 = black card, 1 = white card). An announcer (<strong>display controller</strong>) reads row by row and tells the stadium (<strong>monitor</strong>) what to show. To update the image, just edit the notebook!
+  </div>
+</div>
+
+<!-- Section 2: CRT -->
+<h2 class="sec"><span class="sec-num">2</span> Cathode-Ray Tube (CRT) — Design, Electron Gun &amp; Deflection <span class="sec-tag">Must-Draw Diagram</span></h2>
+
+<div class="fig">
+  <svg viewBox="0 0 690 192" width="690" height="192">
+    <defs>
+      <marker id="ba" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 z" fill="#b45309"/>
+      </marker>
+    </defs>
+    <!-- Glass tube envelope -->
+    <path d="M90,62 L295,62 Q350,62 435,28 L575,28 Q600,96 575,164 L435,164 Q350,130 295,130 L90,130 Z" fill="#f1f5f9" stroke="#162a45" stroke-width="2.2"/>
+    <!-- Base & connector pins -->
+    <rect x="65" y="60" width="28" height="72" rx="4" fill="#cbd5e1" stroke="#162a45" stroke-width="1.6"/>
+    <line x1="45" y1="74" x2="65" y2="74" stroke="#334155" stroke-width="2.5"/>
+    <line x1="45" y1="88" x2="65" y2="88" stroke="#334155" stroke-width="2.5"/>
+    <line x1="45" y1="104" x2="65" y2="104" stroke="#334155" stroke-width="2.5"/>
+    <line x1="45" y1="118" x2="65" y2="118" stroke="#334155" stroke-width="2.5"/>
+    <!-- Heater + Cathode + Control Grid -->
+    <rect x="108" y="80" width="38" height="32" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="1.4"/>
+    <path d="M112,90 Q118,84 124,90 Q130,96 136,90" fill="none" stroke="#dc2626" stroke-width="1.4"/>
+    <path d="M112,102 Q118,96 124,102 Q130,108 136,102" fill="none" stroke="#dc2626" stroke-width="1.4"/>
+    <!-- Control grid cylinder -->
+    <rect x="148" y="75" width="26" height="42" fill="none" stroke="#334155" stroke-width="2"/>
+    <rect x="171" y="75" width="4" height="17" fill="#334155"/>
+    <rect x="171" y="100" width="4" height="17" fill="#334155"/>
+    <!-- Accelerating anode -->
+    <rect x="195" y="70" width="12" height="19" fill="#2c4bb0"/>
+    <rect x="195" y="103" width="12" height="19" fill="#2c4bb0"/>
+    <!-- Focusing system -->
+    <rect x="230" y="68" width="38" height="14" rx="2" fill="#0b726f"/>
+    <rect x="230" y="110" width="38" height="14" rx="2" fill="#0b726f"/>
+    <!-- Magnetic Deflection Coils (outside neck) -->
+    <rect x="302" y="42" width="58" height="20" rx="4" fill="#663894" stroke="#3b1d5e" stroke-width="1.2"/>
+    <rect x="302" y="130" width="58" height="20" rx="4" fill="#663894" stroke="#3b1d5e" stroke-width="1.2"/>
+    <text x="331" y="55" text-anchor="middle" font-size="6.4" font-weight="700" fill="#fff">COIL</text>
+    <text x="331" y="143" text-anchor="middle" font-size="6.4" font-weight="700" fill="#fff">COIL</text>
+    <!-- Phosphor coating on right face -->
+    <path d="M572,30 Q595,96 572,162" fill="none" stroke="#16a34a" stroke-width="5"/>
+    <!-- Positive coating inside funnel -->
+    <path d="M395,52 L568,32" fill="none" stroke="#2c4bb0" stroke-width="1.4" stroke-dasharray="4,2"/>
+    <path d="M395,140 L568,160" fill="none" stroke="#2c4bb0" stroke-width="1.4" stroke-dasharray="4,2"/>
+    <!-- Electron beam (straight + deflected) -->
+    <line x1="146" y1="96" x2="583" y2="96" stroke="#d97706" stroke-width="2.2"/>
+    <circle cx="585" cy="96" r="4.5" fill="#22c55e" stroke="#15803d" stroke-width="1"/>
+    <path d="M325,96 Q405,94 576,48" fill="none" stroke="#d97706" stroke-width="1.7" stroke-dasharray="5,3" marker-end="url(#ba)"/>
+    <circle cx="577" cy="48" r="4" fill="#86efac" stroke="#15803d" stroke-width="1"/>
+    <!-- Vacuum label -->
+    <text x="480" y="124" text-anchor="middle" font-size="7" font-style="italic" fill="#64748b">Evacuated Glass Envelope (Vacuum)</text>
+    <!-- Leader Lines & Labels -->
+    <text x="32" y="99" text-anchor="middle" font-size="6.7" font-weight="700" fill="#162a45" transform="rotate(-90 32 99)">Connector Pins</text>
+    <text x="79" y="148" text-anchor="middle" font-size="6.8" font-weight="700" fill="#162a45">Base</text>
+    <line x1="79" y1="133" x2="79" y2="140" stroke="#475569" stroke-width="0.9"/>
+
+    <text x="126" y="152" text-anchor="middle" font-size="6.8" font-weight="700" fill="#b45309">Heated Cathode</text>
+    <text x="126" y="160" text-anchor="middle" font-size="6" fill="#64748b">&amp; Filament</text>
+    <line x1="126" y1="112" x2="126" y2="143" stroke="#b45309" stroke-width="0.9"/>
+
+    <text x="164" y="42" text-anchor="middle" font-size="6.8" font-weight="700" fill="#334155">Control Grid</text>
+    <text x="164" y="50" text-anchor="middle" font-size="6" fill="#64748b">(brightness)</text>
+    <line x1="164" y1="53" x2="164" y2="75" stroke="#334155" stroke-width="0.9"/>
+
+    <text x="206" y="150" text-anchor="middle" font-size="6.8" font-weight="700" fill="#2c4bb0">Accelerating</text>
+    <text x="206" y="158" text-anchor="middle" font-size="6.8" font-weight="700" fill="#2c4bb0">Anode (+HV)</text>
+    <line x1="201" y1="122" x2="201" y2="141" stroke="#2c4bb0" stroke-width="0.9"/>
+
+    <text x="249" y="42" text-anchor="middle" font-size="6.8" font-weight="700" fill="#0b726f">Focusing System</text>
+    <text x="249" y="50" text-anchor="middle" font-size="6" fill="#64748b">(sharp spot)</text>
+    <line x1="249" y1="53" x2="249" y2="68" stroke="#0b726f" stroke-width="0.9"/>
+
+    <text x="331" y="21" text-anchor="middle" font-size="7" font-weight="700" fill="#663894">Magnetic Deflection Coils</text>
+    <text x="331" y="29" text-anchor="middle" font-size="6" fill="#64748b">(H &amp; V steering, outside tube)</text>
+    <line x1="331" y1="32" x2="331" y2="42" stroke="#663894" stroke-width="0.9"/>
+
+    <text x="458" y="20" text-anchor="middle" font-size="6.6" font-weight="700" fill="#2c4bb0">+ve coating inside funnel</text>
+    <line x1="458" y1="23" x2="465" y2="42" stroke="#2c4bb0" stroke-width="0.8"/>
+
+    <text x="485" y="60" text-anchor="middle" font-size="6.8" font-weight="700" fill="#b45309">Deflected Beam</text>
+    <text x="435" y="106" text-anchor="middle" font-size="6.8" font-weight="700" fill="#b45309">Electron Beam</text>
+
+    <text x="637" y="88" text-anchor="middle" font-size="7.1" font-weight="800" fill="#15803d">Phosphor-Coated</text>
+    <text x="637" y="97" text-anchor="middle" font-size="7.1" font-weight="800" fill="#15803d">Screen</text>
+    <text x="637" y="107" text-anchor="middle" font-size="6" fill="#64748b">(emits light spot)</text>
+    <line x1="591" y1="96" x2="603" y2="96" stroke="#15803d" stroke-width="1"/>
+
+    <!-- Refresh loop note -->
+    <rect x="8" y="170" width="674" height="17" rx="4" fill="#eef2fc" stroke="#c7d4f6" stroke-width="0.8"/>
+    <text x="345" y="181.5" text-anchor="middle" font-size="6.8" font-weight="700" fill="#2c4bb0">Why "Refresh CRT"? Phosphor glow fades rapidly → beam must repeatedly redraw the same points to keep the picture visible! (Note: PDF p.8 mistakenly calls the display a "refresh rate" — refresh rate is the frequency.)</text>
+  </svg>
+  <div class="fig-cap">Figure 2.1: Labeled Magnetic-Deflection CRT (corrected from PDF p.8 diagram label quirk where coils/plates inside the tube were labeled "amplifier").</div>
+</div>
+
+<div class="grid-2">
+  <div class="card mb-0">
+    <div class="card-head"><h3>How the Electron Gun Works (4 Steps!)</h3><span class="badge core">Thermionic</span></div>
+    <p class="text-sm mb-0">Think of a <strong>hot glowing garden hose of electrons</strong> inside a vacuum:</p>
+    <ol class="text-sm mt-1">
+      <li><strong>Heat (Filament + Cathode):</strong> Current runs through a coiled filament inside the cylindrical cathode → heats it up → electrons are <strong>"boiled off"</strong> (thermionic emission).</li>
+      <li><strong>Control Intensity (Control Grid):</strong> Metal cylinder over cathode with a tiny hole. <strong>High negative voltage</strong> repels electrons → shuts beam <em>OFF</em>. Smaller negative voltage → lets more electrons through → <em>BRIGHTER</em> spot.</li>
+      <li><strong>Accelerate (Accelerating Anode):</strong> High positive voltage (accelerating anode or +ve inner metal coating near screen) rockets electrons toward the screen.</li>
+      <li><strong>Focus (Focusing System):</strong> Forces beam to <strong>converge</strong> into one tiny sharp spot (otherwise electrons repel each other and spread out!). Because edges blur when focused for the center, <strong>dynamic focusing</strong> adjusts focus based on screen position.</li>
+    </ol>
+  </div>
+  <div class="card mb-0">
+    <div class="card-head"><h3>Magnetic vs. Electrostatic Deflection</h3><span class="badge">Exam Favorite</span></div>
+    <table class="compact">
+      <thead><tr><th>Feature</th><th>Magnetic Deflection</th><th>Electrostatic Deflection</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Hardware</strong></td><td><strong>2 pairs of coils</strong> mounted <em>outside</em> the CRT neck</td><td><strong>2 pairs of parallel plates</strong> inside the neck</td></tr>
+        <tr><td><strong>Force</strong></td><td>Transverse magnetic force (⊥ to both field &amp; beam)</td><td>Electric field attraction/repulsion</td></tr>
+        <tr><td><strong>Steering</strong></td><td>1 pair = Horizontal; 1 pair = Vertical</td><td><strong>Horizontal plates → Vertical</strong> shift; <strong>Vertical plates → Horizontal</strong> shift!</td></tr>
+      </tbody>
+    </table>
+    <div class="box trap mt-1 mb-0" style="padding:4px 7px;">
+      <div class="box-title">&#9888; Quick Memory Trick for Plates</div>
+      Horizontal plates sit top &amp; bottom, so they pull the beam <strong>UP / DOWN (vertical)</strong>. Vertical plates sit left &amp; right, so they pull the beam <strong>LEFT / RIGHT (horizontal)</strong>!
+    </div>
+  </div>
+</div>
+
+<!-- Key CRT Metrics -->
+<h2 class="sec"><span class="sec-num">3</span> Key CRT Terms: Persistence, Spot Intensity, Resolution &amp; Aspect Ratio <span class="sec-tag">Formula + Numerical</span></h2>
+
+<div class="grid-60-40">
+  <div>
+    <div class="card mb-0">
+      <table class="compact mb-0">
+        <thead><tr><th style="width:24%;">Term</th><th>Exact Exam Definition &amp; Key Formula</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Persistence</strong></td>
+            <td>How long a phosphor keeps glowing after the beam leaves — specifically, time to decay to <strong>one-tenth (10%)</strong> of its original intensity.<br><span class="math-inline"><strong>Persistence &prop; 1 / Refresh Rate</strong></span> <em>(shorter glow → need faster redraw to prevent flicker!)</em></td>
+          </tr>
+          <tr>
+            <td><strong>Resolution</strong></td>
+            <td>Maximum number of points displayable <strong>without overlap</strong> on a CRT (also stated as <strong>points per cm</strong> horizontally &amp; vertically).<br><strong>3 Factors:</strong> (1) type of phosphor, (2) intensity displayed, (3) focusing &amp; deflection system.</td>
+          </tr>
+          <tr>
+            <td><strong>Aspect Ratio</strong></td>
+            <td>Ratio of <strong>vertical points to horizontal points</strong> needed to draw equal-length lines in both directions.<br><strong>PDF Example:</strong> Aspect ratio = <span class="frac"><span class="num">3</span><span class="den">4</span></span> → a <strong>vertical line of 3 points</strong> equals a <strong>horizontal line of 4 points</strong>. <em>(Note: Classic Hearn &amp; Baker uses V/H; modern monitors state W:H = 4:3.)</em></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="fig">
+    <svg viewBox="0 0 250 112" width="250" height="112">
+      <line x1="25" y1="88" x2="230" y2="88" stroke="#334155" stroke-width="1.2"/>
+      <line x1="125" y1="14" x2="125" y2="88" stroke="#94a3b8" stroke-width="0.9" stroke-dasharray="3,2"/>
+      <path d="M35,86 C72,85 88,75 100,48 C110,25 117,18 125,18 C133,18 140,25 150,48 C162,75 178,85 215,86" fill="rgba(11,114,111,0.16)" stroke="#0b726f" stroke-width="2.2"/>
+      <line x1="125" y1="52" x2="152" y2="52" stroke="#a85605" stroke-width="1.2" stroke-dasharray="2,2"/>
+      <text x="125" y="10" text-anchor="middle" font-size="7.4" font-weight="800" fill="#162a45">Spot Intensity: Gaussian Distribution</text>
+      <text x="125" y="100" text-anchor="middle" font-size="6.8" fill="#475569">Distance from Spot Center (brightest peak in middle!)</text>
+      <text x="180" y="34" text-anchor="middle" font-size="6.3" fill="#0b726f" font-weight="700">Matches electron</text>
+      <text x="180" y="42" text-anchor="middle" font-size="6.3" fill="#0b726f" font-weight="700">density in beam</text>
+    </svg>
+    <div class="fig-cap">Figure 2.2: Illuminated phosphor spot decays as a Gaussian bell curve.</div>
+  </div>
+</div>
+
+<div class="box example mt-2">
+  <div class="box-title">&#9658; Worked Quick Checks — Resolution, Aspect Ratio &amp; Persistence (Common 2-Mark Numericals!)</div>
+  <div class="grid-3 text-xs">
+    <div><strong>Aspect Ratio 3/4:</strong> Suppose you draw a <strong>12-pt</strong> horizontal line. Equal-length vertical line = <code>12 &times; (3/4) = <strong>9 pts</strong></code>!</div>
+    <div><strong>Resolution:</strong> A 30 cm wide screen with 40 pts/cm plots up to <code>30 &times; 40 = <strong>1,200 points</strong></code> horizontally without overlap.</div>
+    <div><strong>Flicker Link:</strong> Short-persistence phosphor decays fast &rarr; needs <strong>higher</strong> refresh rate (60–80 Hz) so eyes fuse frames seamlessly.</div>
+  </div>
+</div>
+
+<div class="card mt-2">
+  <div class="card-head"><h3>Quick Summary: All 6 CRT Subsystems (Draw Order: Left &rarr; Right!)</h3><span class="badge teal">Diagram Memory</span></div>
+  <div class="mnemonic-strip" style="margin:3px 0 0;">
+    <div class="mn-tile"><div class="big" style="font-size:10pt;">1. Gun</div><div class="word">Cathode + Filament</div><div class="sub">Boils off e&minus;</div></div>
+    <div class="mn-tile"><div class="big" style="font-size:10pt;">2. Grid</div><div class="word">Control Grid</div><div class="sub">Brightness (&minus;V)</div></div>
+    <div class="mn-tile"><div class="big" style="font-size:10pt;">3. Anode</div><div class="word">Accel. Anode</div><div class="sub">High +V speed</div></div>
+    <div class="mn-tile"><div class="big" style="font-size:10pt;">4. Focus</div><div class="word">Focus System</div><div class="sub">Sharp spot</div></div>
+    <div class="mn-tile"><div class="big" style="font-size:10pt;">5. Steer</div><div class="word">Coils / Plates</div><div class="sub">H &amp; V aim</div></div>
+    <div class="mn-tile"><div class="big" style="font-size:10pt;">6. Glow</div><div class="word">Phosphor</div><div class="sub">10% persistence</div></div>
+  </div>
+</div>
+
+<!-- ==================== PAGE 2 ==================== -->
+<div class="page-break"></div>
+
+<h2 class="sec"><span class="sec-num">4</span> Color CRT Monitors: Beam Penetration vs. Shadow Mask <span class="sec-tag">Classic 6-Mark Comparison</span></h2>
+
+<div class="grid-2">
+  <!-- Beam Penetration -->
+  <div class="card mb-0">
+    <div class="card-head"><h3>I. Beam-Penetration Method</h3><span class="badge">Random-Scan</span></div>
+    <p class="text-sm"><strong>Intuition:</strong> Shooting darts at a <strong>2-layer painted wall</strong> (red front, green back). Slow dart hits only red; fast dart pierces into green!</p>
+    <div class="fig">
+      <svg viewBox="0 0 300 105" width="300" height="105">
+        <!-- 2 phosphor layers -->
+        <rect x="240" y="10" width="16" height="82" fill="#ef4444" stroke="#991b1b" stroke-width="1"/>
+        <rect x="256" y="10" width="16" height="82" fill="#22c55e" stroke="#15803d" stroke-width="1"/>
+        <text x="248" y="101" text-anchor="middle" font-size="6.2" font-weight="700" fill="#991b1b">Red</text>
+        <text x="266" y="101" text-anchor="middle" font-size="6.2" font-weight="700" fill="#15803d">Green</text>
+        <!-- Slow -->
+        <line x1="20" y1="26" x2="245" y2="26" stroke="#dc2626" stroke-width="2"/>
+        <circle cx="246" cy="26" r="4" fill="#ef4444"/>
+        <text x="122" y="21" text-anchor="middle" font-size="6.7" font-weight="700" fill="#dc2626">Slow electrons → outer RED layer = RED</text>
+        <!-- Intermediate -->
+        <line x1="20" y1="52" x2="255" y2="52" stroke="#ea580c" stroke-width="2" stroke-dasharray="4,2"/>
+        <circle cx="255" cy="52" r="4" fill="#f59e0b"/>
+        <text x="122" y="47" text-anchor="middle" font-size="6.7" font-weight="700" fill="#c2410c">Medium speed → both = ORANGE / YELLOW</text>
+        <!-- Fast -->
+        <line x1="20" y1="78" x2="264" y2="78" stroke="#16a34a" stroke-width="2.4"/>
+        <circle cx="264" cy="78" r="4" fill="#22c55e"/>
+        <text x="122" y="73" text-anchor="middle" font-size="6.7" font-weight="700" fill="#15803d">Very fast electrons → inner GREEN = GREEN</text>
+        <text x="283" y="53" text-anchor="middle" font-size="6.2" fill="#475569" transform="rotate(-90 283 53)">Screen Glass</text>
+      </svg>
+    </div>
+    <ul class="text-sm mb-0">
+      <li><strong>Used in:</strong> <strong>Random-scan</strong> monitors.</li>
+      <li><strong>How controlled:</strong> Beam <strong>accelerating voltage</strong> (electron speed).</li>
+      <li><strong>Limitation:</strong> Only <strong>4 colors</strong> (Red, Green, Orange, Yellow).</li>
+    </ul>
+  </div>
+
+  <!-- Shadow Mask -->
+  <div class="card mb-0">
+    <div class="card-head"><h3>II. Shadow-Mask Method</h3><span class="badge hot">Raster-Scan</span></div>
+    <p class="text-sm"><strong>Intuition:</strong> Three flashlights (R, G, B) shining through a <strong>metal stencil</strong> with tiny pinholes so each light hits only its matching dot!</p>
+    <div class="fig">
+      <svg viewBox="0 0 300 105" width="300" height="105">
+        <!-- 3 Electron Guns -->
+        <rect x="10" y="18" width="46" height="14" rx="2" fill="#ef4444"/><text x="33" y="27.5" text-anchor="middle" font-size="6.3" font-weight="700" fill="#fff">R Gun</text>
+        <rect x="10" y="45" width="46" height="14" rx="2" fill="#22c55e"/><text x="33" y="54.5" text-anchor="middle" font-size="6.3" font-weight="700" fill="#fff">G Gun</text>
+        <rect x="10" y="72" width="46" height="14" rx="2" fill="#2563eb"/><text x="33" y="81.5" text-anchor="middle" font-size="6.3" font-weight="700" fill="#fff">B Gun</text>
+        <!-- Shadow Mask with hole -->
+        <rect x="180" y="8" width="8" height="36" fill="#334155"/>
+        <rect x="180" y="58" width="8" height="38" fill="#334155"/>
+        <text x="184" y="103" text-anchor="middle" font-size="6" font-weight="700" fill="#334155">Mask</text>
+        <!-- Beams crossing at hole (184, 51) -->
+        <line x1="56" y1="25" x2="255" y2="75" stroke="#ef4444" stroke-width="1.4"/>
+        <line x1="56" y1="52" x2="255" y2="52" stroke="#16a34a" stroke-width="1.4"/>
+        <line x1="56" y1="79" x2="255" y2="29" stroke="#2563eb" stroke-width="1.4"/>
+        <!-- Screen with RGB dot triad -->
+        <rect x="255" y="10" width="22" height="82" fill="#f1f5f9" stroke="#162a45" stroke-width="1.2"/>
+        <circle cx="266" cy="29" r="6" fill="#3b82f6"/>
+        <circle cx="266" cy="52" r="6" fill="#22c55e"/>
+        <circle cx="266" cy="75" r="6" fill="#ef4444"/>
+        <text x="266" y="103" text-anchor="middle" font-size="6" font-weight="700" fill="#162a45">RGB Triad</text>
+        <text x="118" y="15" text-anchor="middle" font-size="6.3" fill="#475569">3 beams deflect &amp; focus together</text>
+      </svg>
+    </div>
+    <ul class="text-sm mb-0">
+      <li><strong>Used in:</strong> <strong>Raster-scan</strong> systems (much <strong>wider color range</strong>!).</li>
+      <li><strong>Structure:</strong> 3 electron guns + shadow mask grid + R-G-B dot triangle.</li>
+      <li><strong>RGB Monitor:</strong> Drives R, G, B guns directly from computer (no intermediate signal). <strong>Composite Monitor:</strong> TV-adapted, signal combined (no carrier).</li>
+      <li><strong>True Color / Full-Color:</strong> <strong>24 bits/pixel</strong> → 2<sup>24</sup> = 16.7 million colors!</li>
+    </ul>
+  </div>
+</div>
+
+<div class="box hook mt-1">
+  <div class="box-title">&#9733; Memory Hook — Don't Swap Them!</div>
+  <strong>B</strong>eam-<strong>P</strong>enetration = <strong>2</strong> layers, <strong>4</strong> colors, <strong>R</strong>andom-scan ("<strong>B</strong>asic <strong>P</strong>alette"). &nbsp;|&nbsp;
+  <strong>S</strong>hadow-<strong>M</strong>ask = <strong>3</strong> guns, <strong>R</strong>GB triad, <strong>R</strong>aster-scan ("<strong>S</strong>uper <strong>M</strong>illion colors — 24 bpp!").
+</div>
+
+<!-- Flat Panel Displays -->
+<h2 class="sec"><span class="sec-num">5</span> Flat-Panel Displays: Emissive vs. Non-Emissive <span class="sec-tag">Reduced Volume · Weight · Power</span></h2>
+
+<p class="text-sm">Compared to bulky CRTs, flat-panel displays are <strong>thinner</strong> and need <strong>less volume, weight, and power</strong>. Used in small TVs, calculators, pocket games, laptops, and rugged portable monitors.</p>
+
+<!-- Tree Diagram -->
+<div class="fig">
+  <svg viewBox="0 0 680 78" width="680" height="78">
+    <rect x="255" y="4" width="170" height="22" rx="5" fill="#162a45"/>
+    <text x="340" y="18" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">FLAT-PANEL DISPLAYS</text>
+    <line x1="340" y1="26" x2="340" y2="34" stroke="#162a45" stroke-width="1.3"/>
+    <line x1="175" y1="34" x2="535" y2="34" stroke="#162a45" stroke-width="1.3"/>
+    <line x1="175" y1="34" x2="175" y2="43" stroke="#162a45" stroke-width="1.3"/>
+    <line x1="535" y1="34" x2="535" y2="43" stroke="#162a45" stroke-width="1.3"/>
+    <!-- Emissive -->
+    <rect x="15" y="43" width="320" height="30" rx="5" fill="#fef6e7" stroke="#a85605" stroke-width="1.1"/>
+    <text x="175" y="55" text-anchor="middle" font-size="7.4" font-weight="800" fill="#a85605">EMISSIVE ("Emitters" — Electric Energy → Light!)</text>
+    <text x="175" y="67" text-anchor="middle" font-size="6.8" fill="#334155">1. Plasma Panel (Gas) &nbsp;·&nbsp; 2. Thin-Film EL (ZnS:Mn) &nbsp;·&nbsp; 3. LED Matrix</text>
+    <!-- Non-emissive -->
+    <rect x="375" y="43" width="290" height="30" rx="5" fill="#ecf7f6" stroke="#0b726f" stroke-width="1.1"/>
+    <text x="520" y="55" text-anchor="middle" font-size="7.4" font-weight="800" fill="#0b726f">NON-EMISSIVE ("Non-Emitters" — Optical Effects!)</text>
+    <text x="520" y="67" text-anchor="middle" font-size="6.8" fill="#334155">LCD (Liquid Crystal Display) — Passive Matrix &amp; Active Matrix (TFT)</text>
+  </svg>
+</div>
+
+<div class="grid-3">
+  <div class="card mb-0">
+    <div class="card-head"><h3>a. Plasma Panel</h3><span class="badge">Emissive</span></div>
+    <p class="text-sm"><strong>Also called:</strong> <strong>Gas-discharge display</strong>. <em>Think: tiny neon sign at every pixel!</em></p>
+    <ul class="text-sm mb-0">
+      <li>2 glass plates filled with gas mixture (usually <strong>Neon</strong>).</li>
+      <li>Vertical &amp; horizontal conducting ribbons.</li>
+      <li>Firing voltage at crossing → gas breaks down into glowing <strong>plasma</strong> (electrons + ions).</li>
+      <li><strong>Disadvantage:</strong> Historically monochromatic (modern ones add color &amp; grayscale).</li>
+    </ul>
+  </div>
+  <div class="card mb-0">
+    <div class="card-head"><h3>b. Thin-Film EL</h3><span class="badge">Emissive</span></div>
+    <p class="text-sm"><strong>Like Plasma</strong>, except replace gas with a <strong>phosphor</strong>: <strong>Zinc Sulphide doped with Manganese (ZnS:Mn)</strong>.</p>
+    <ul class="text-sm mb-0">
+      <li>High voltage across crossing electrodes makes phosphor conductive at intersection.</li>
+      <li>Manganese absorbs energy → emits light spot.</li>
+      <li><strong>Disadvantages:</strong> Needs <strong>more power than plasma</strong>; good color &amp; grayscale hard to achieve.</li>
+    </ul>
+  </div>
+  <div class="card mb-0">
+    <div class="card-head"><h3>c. LED Matrix</h3><span class="badge">Emissive</span></div>
+    <p class="text-sm"><strong>Intuition:</strong> A neat checkerboard of microscopic lightbulb diodes!</p>
+    <ul class="text-sm mb-0">
+      <li>A matrix of <strong>Light-Emitting Diodes (LEDs)</strong> arranged to form pixel positions.</li>
+      <li>Picture definition is stored in a <strong>refresh buffer</strong> (same concept as CRT).</li>
+      <li><em>Note:</em> OLED is <strong>not</strong> covered in your Chapter_2.pdf syllabus.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- LCD Deep Dive -->
+<div class="card mt-2">
+  <div class="card-head"><h3>Non-Emissive: Liquid Crystal Display (LCD) — How Nematic Twisted Light Works!</h3><span class="badge teal">High-Yield Concept</span></div>
+  <div class="grid-55-45">
+    <div>
+      <p class="text-sm"><strong>Intuition:</strong> Like <strong>smart Venetian blinds</strong> for light! LCD does <em>not</em> make its own light — it twists or blocks polarized light from the room or a backlight.</p>
+      <ul class="text-sm">
+        <li><strong>Structure:</strong> <strong>Nematic liquid crystal</strong> (threadlike rod-shaped molecules kept aligned) sandwiched between <strong>2 glass plates</strong>, each with a <strong>light polarizer at right angles (90°)</strong> to the other.</li>
+        <li><strong>ON state (no voltage):</strong> Polarized light enters, gets <strong>twisted 90°</strong> by the liquid crystal, passes through the second polarizer, and reflects back → <strong>pixel ON (bright)</strong>.</li>
+        <li><strong>OFF state (voltage applied):</strong> Voltage at intersecting row/column aligns molecules straight → light is <strong>NOT twisted</strong> → blocked by second polarizer → <strong>pixel OFF (dark)</strong>.</li>
+      </ul>
+      <table class="compact mt-1 mb-0">
+        <thead><tr><th>LCD Type</th><th>How Each Pixel Is Driven</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Passive Matrix</strong></td><td>Horizontal &amp; vertical transparent conductors directly intersect at pixel (simpler, slower).</td></tr>
+          <tr><td><strong>Active Matrix (TFT)</strong></td><td>Places a <strong>Thin-Film Transistor (TFT)</strong> at every pixel to control voltage &amp; <strong>prevent charge leakage</strong>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="fig">
+      <svg viewBox="0 0 280 128" width="280" height="128">
+        <!-- ON STATE -->
+        <text x="70" y="13" text-anchor="middle" font-size="7.5" font-weight="800" fill="#15803d">ON STATE (No Voltage)</text>
+        <rect x="20" y="22" width="12" height="72" fill="#cbd5e1" stroke="#334155" stroke-width="1"/>
+        <text x="26" y="103" text-anchor="middle" font-size="5.8" fill="#334155">Pol. 1 (|)</text>
+        <rect x="34" y="22" width="72" height="72" fill="#dcfce7" stroke="#16a34a" stroke-width="1"/>
+        <!-- Twisted rods -->
+        <line x1="46" y1="32" x2="46" y2="52" stroke="#0b726f" stroke-width="2.2"/>
+        <line x1="60" y1="38" x2="72" y2="52" stroke="#0b726f" stroke-width="2.2"/>
+        <line x1="80" y1="45" x2="98" y2="45" stroke="#0b726f" stroke-width="2.2"/>
+        <path d="M5,58 L38,58 Q70,58 102,58 L128,58" fill="none" stroke="#eab308" stroke-width="2" stroke-dasharray="3,1.5"/>
+        <text x="70" y="79" text-anchor="middle" font-size="6.3" font-weight="700" fill="#15803d">Light TWISTED 90°</text>
+        <text x="70" y="88" text-anchor="middle" font-size="6" fill="#15803d">→ Passes through!</text>
+        <rect x="108" y="22" width="12" height="72" fill="#cbd5e1" stroke="#334155" stroke-width="1"/>
+        <text x="114" y="103" text-anchor="middle" font-size="5.8" fill="#334155">Pol. 2 (—)</text>
+
+        <!-- Divider -->
+        <line x1="140" y1="10" x2="140" y2="112" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3,2"/>
+
+        <!-- OFF STATE -->
+        <text x="210" y="13" text-anchor="middle" font-size="7.5" font-weight="800" fill="#b91c1c">OFF STATE (Voltage ON)</text>
+        <rect x="160" y="22" width="12" height="72" fill="#cbd5e1" stroke="#334155" stroke-width="1"/>
+        <text x="166" y="103" text-anchor="middle" font-size="5.8" fill="#334155">Pol. 1 (|)</text>
+        <rect x="174" y="22" width="72" height="72" fill="#fee2e2" stroke="#dc2626" stroke-width="1"/>
+        <!-- Straight rods -->
+        <line x1="190" y1="36" x2="190" y2="54" stroke="#991b1b" stroke-width="2.2"/>
+        <line x1="210" y1="36" x2="210" y2="54" stroke="#991b1b" stroke-width="2.2"/>
+        <line x1="230" y1="36" x2="230" y2="54" stroke="#991b1b" stroke-width="2.2"/>
+        <line x1="145" y1="58" x2="246" y2="58" stroke="#eab308" stroke-width="2"/>
+        <text x="249" y="61" font-size="11" font-weight="900" fill="#b91c1c">&times;</text>
+        <text x="210" y="79" text-anchor="middle" font-size="6.3" font-weight="700" fill="#991b1b">Light NOT twisted</text>
+        <text x="210" y="88" text-anchor="middle" font-size="6" fill="#991b1b">→ Blocked!</text>
+        <rect x="248" y="22" width="12" height="72" fill="#64748b" stroke="#334155" stroke-width="1"/>
+        <text x="254" y="103" text-anchor="middle" font-size="5.8" fill="#334155">Pol. 2 (—)</text>
+        <text x="140" y="120" text-anchor="middle" font-size="6.2" fill="#64748b">Intersection of horizontal row &amp; vertical column conductor = 1 Pixel</text>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- Flat-Panel Master Comparison Table (fills Page 4 with HUGE exam value!) -->
+<h3 class="sub mt-2">Complete Display Comparison: Flat Panels (Plasma, EL, LED, LCD) &amp; CRT</h3>
+<table class="compact">
+  <thead><tr><th style="width:17%;">Display Type</th><th style="width:13%;">Category</th><th style="width:27%;">Light Mechanism / Active Material</th><th style="width:23%;">Key Advantage</th><th style="width:20%;">Limitation / Drawback</th></tr></thead>
+  <tbody>
+    <tr><td><strong>CRT</strong></td><td>Vacuum tube</td><td>Electron beam hits phosphor screen</td><td>High brightness, fast color</td><td>Bulky, heavy, high power</td></tr>
+    <tr><td><strong>Plasma Panel</strong></td><td><strong>Emissive</strong></td><td><strong>Neon gas</strong> breakdown &rarr; glowing plasma</td><td>Thin, flat, bright self-glow</td><td>Historically monochrome</td></tr>
+    <tr><td><strong>Thin-Film EL</strong></td><td><strong>Emissive</strong></td><td>Phosphor: <strong>ZnS doped with Mn</strong></td><td>Thin, rugged flat glow</td><td><strong>More power</strong> than plasma; color/gray hard</td></tr>
+    <tr><td><strong>LED Matrix</strong></td><td><strong>Emissive</strong></td><td>Matrix of diodes + refresh buffer</td><td>Direct emissive pixel array</td><td>Scales via diode grid</td></tr>
+    <tr><td><strong>Passive LCD</strong></td><td><strong>Non-emissive</strong></td><td>Nematic LC + 90&deg; polarizers + row/col bars</td><td>Very low power, ultra-thin</td><td>Needs external/back light</td></tr>
+    <tr><td><strong>Active LCD (TFT)</strong></td><td><strong>Non-emissive</strong></td><td>Same + <strong>1 TFT transistor per pixel</strong></td><td>Controls V; stops charge leak</td><td>More complex pixel grid</td></tr>
+  </tbody>
+</table>
+
+<div class="grid-2 mt-1">
+  <div class="box hook mb-0">
+    <div class="box-title">&#9733; Emissive vs. Non-Emissive in 1 Sentence</div>
+    <strong>Emissive ("Emitters")</strong> <em>make their own light</em> from electricity (<strong>P</strong>lasma, <strong>E</strong>L, <strong>L</strong>ED &rarr; "<strong>PEL</strong>").<br>
+    <strong>Non-Emissive ("Non-Emitters")</strong> <em>bend/block outside light</em> using optical effects (<strong>LCD</strong>)!
+  </div>
+  <div class="box trap mb-0">
+    <div class="box-title">&#9888; Don't Mix Up Plasma vs. Thin-Film EL!</div>
+    Both look like 2 glass plates + crossed electrodes. The <strong>only</strong> core material swap:<br>
+    <strong>Plasma</strong> = <strong>Gas (Neon)</strong> &nbsp;|&nbsp; <strong>EL</strong> = <strong>Phosphor (ZnS:Mn)</strong> (uses <em>more</em> power!).
+  </div>
+</div>
+
+<!-- ==================== PAGE 3 ==================== -->
+<div class="page-break"></div>
+
+<h2 class="sec"><span class="sec-num">6</span> Raster-Scan vs. Random-Scan Systems <span class="sec-tag">Most Asked Exam Topic!</span></h2>
+
+<div class="box intuition">
+  <div class="box-title">&#9679; Everyday Analogy — Lawn Mower vs. Pen Plotter</div>
+  <strong>Raster-Scan</strong> is a <strong>lawn mower (or TV)</strong>: sweeps straight across every single row from top to bottom, turning light ON/OFF for each dot (pixel). &nbsp;
+  <strong>Random-Scan</strong> is a <strong>human artist with a pen</strong>: lifts and jumps straight to <em>only</em> the lines that need to be drawn — super sharp lines, zero wasted time on blank space, but can't shade photos!
+</div>
+
+<div class="grid-2">
+  <!-- Raster System Architecture -->
+  <div class="fig">
+    <svg viewBox="0 0 325 148" width="325" height="148">
+      <text x="162" y="12" text-anchor="middle" font-size="7.7" font-weight="800" fill="#2c4bb0">Raster-Scan System (with Display Processor)</text>
+      <!-- Top row -->
+      <rect x="8" y="22" width="84" height="28" rx="4" fill="#eef2fc" stroke="#2c4bb0" stroke-width="1.1"/>
+      <text x="50" y="34" text-anchor="middle" font-size="6.5" font-weight="700" fill="#1e293b">Display Processor</text>
+      <text x="50" y="43" text-anchor="middle" font-size="6.2" fill="#475569">Memory</text>
+
+      <rect x="102" y="22" width="68" height="28" rx="4" fill="#f5effa" stroke="#663894" stroke-width="1.2"/>
+      <text x="136" y="34" text-anchor="middle" font-size="6.6" font-weight="800" fill="#663894">Frame Buffer</text>
+      <text x="136" y="43" text-anchor="middle" font-size="5.8" fill="#475569">(pixel matrix)</text>
+
+      <line x1="170" y1="36" x2="188" y2="36" stroke="#162a45" stroke-width="1.2"/>
+      <polygon points="188,33 194,36 188,39" fill="#162a45"/>
+
+      <rect x="195" y="22" width="62" height="28" rx="4" fill="#ecf7f6" stroke="#0b726f" stroke-width="1.1"/>
+      <text x="226" y="34" text-anchor="middle" font-size="6.5" font-weight="700" fill="#0b726f">Video</text>
+      <text x="226" y="43" text-anchor="middle" font-size="6.5" font-weight="700" fill="#0b726f">Controller</text>
+
+      <line x1="257" y1="36" x2="271" y2="36" stroke="#162a45" stroke-width="1.2"/>
+      <polygon points="271,33 277,36 271,39" fill="#162a45"/>
+
+      <rect x="278" y="21" width="38" height="30" rx="5" fill="#162a45"/>
+      <text x="297" y="38" text-anchor="middle" font-size="6.2" font-weight="700" fill="#fff">CRT</text>
+
+      <!-- Middle row -->
+      <rect x="18" y="70" width="50" height="24" rx="4" fill="#f1f5f9" stroke="#334155" stroke-width="1.1"/>
+      <text x="43" y="84.5" text-anchor="middle" font-size="7" font-weight="700">CPU</text>
+
+      <rect x="82" y="68" width="84" height="28" rx="4" fill="#fef6e7" stroke="#a85605" stroke-width="1.1"/>
+      <text x="124" y="80" text-anchor="middle" font-size="6.5" font-weight="800" fill="#a85605">Display Processor</text>
+      <text x="124" y="89" text-anchor="middle" font-size="5.8" fill="#475569">(Scan Conversion)</text>
+
+      <rect x="182" y="70" width="82" height="24" rx="4" fill="#f1f5f9" stroke="#334155" stroke-width="1.1"/>
+      <text x="223" y="84.5" text-anchor="middle" font-size="6.5" font-weight="700">System Memory</text>
+
+      <!-- Connectors -->
+      <line x1="65" y1="50" x2="65" y2="60" stroke="#475569" stroke-width="1"/>
+      <line x1="65" y1="60" x2="108" y2="60" stroke="#475569" stroke-width="1"/>
+      <line x1="108" y1="60" x2="108" y2="68" stroke="#475569" stroke-width="1"/>
+      <line x1="136" y1="50" x2="136" y2="68" stroke="#663894" stroke-width="1.2"/>
+
+      <!-- SYSTEM BUS -->
+      <rect x="12" y="109" width="298" height="14" rx="3" fill="#162a45"/>
+      <text x="161" y="118.5" text-anchor="middle" font-size="6.8" font-weight="800" fill="#fff">SYSTEM BUS</text>
+      <line x1="43" y1="94" x2="43" y2="109" stroke="#334155" stroke-width="1.1"/>
+      <line x1="124" y1="96" x2="124" y2="109" stroke="#334155" stroke-width="1.1"/>
+      <line x1="223" y1="94" x2="223" y2="109" stroke="#334155" stroke-width="1.1"/>
+      <line x1="161" y1="123" x2="161" y2="130" stroke="#334155" stroke-width="1.1"/>
+      <rect x="108" y="130" width="106" height="14" rx="3" fill="#e2e8f0" stroke="#475569" stroke-width="0.9"/>
+      <text x="161" y="139.5" text-anchor="middle" font-size="6.3" font-weight="700" fill="#1e293b">I/O DEVICES</text>
+    </svg>
+    <div class="fig-cap">Figure 2.3: Raster architecture (corrected bus label from PDF p.18). Note: In simple raster systems without a display processor, Frame Buffer lives in System Memory!</div>
+  </div>
+
+  <!-- Random System Architecture -->
+  <div class="fig">
+    <svg viewBox="0 0 325 148" width="325" height="148">
+      <text x="162" y="12" text-anchor="middle" font-size="7.7" font-weight="800" fill="#19684a">Random-Scan System (Vector / Calligraphic)</text>
+      <!-- Boxes -->
+      <rect x="12" y="42" width="52" height="34" rx="4" fill="#f1f5f9" stroke="#334155" stroke-width="1.1"/>
+      <text x="38" y="61" text-anchor="middle" font-size="7.2" font-weight="700">CPU</text>
+
+      <rect x="78" y="38" width="84" height="42" rx="4" fill="#f5effa" stroke="#663894" stroke-width="1.1"/>
+      <text x="120" y="54" text-anchor="middle" font-size="6.6" font-weight="800" fill="#663894">System Memory</text>
+      <text x="120" y="64" text-anchor="middle" font-size="5.8" fill="#475569">+ Graphics Package</text>
+      <text x="120" y="73" text-anchor="middle" font-size="5.8" fill="#475569">+ Display File (lines)</text>
+
+      <rect x="176" y="38" width="76" height="42" rx="4" fill="#ecf7f1" stroke="#19684a" stroke-width="1.2"/>
+      <text x="214" y="56" text-anchor="middle" font-size="6.6" font-weight="800" fill="#19684a">Display Processor</text>
+      <text x="214" y="67" text-anchor="middle" font-size="5.7" fill="#475569">(DPU / Controller)</text>
+
+      <line x1="252" y1="59" x2="270" y2="59" stroke="#162a45" stroke-width="1.3"/>
+      <polygon points="270,56 276,59 270,62" fill="#162a45"/>
+      <rect x="277" y="42" width="38" height="34" rx="5" fill="#162a45"/>
+      <text x="296" y="61" text-anchor="middle" font-size="6.2" font-weight="700" fill="#fff">CRT</text>
+
+      <!-- SYSTEM BUS -->
+      <rect x="12" y="100" width="298" height="14" rx="3" fill="#162a45"/>
+      <text x="161" y="109.5" text-anchor="middle" font-size="6.8" font-weight="800" fill="#fff">SYSTEM BUS</text>
+      <line x1="38" y1="76" x2="38" y2="100" stroke="#334155" stroke-width="1.1"/>
+      <line x1="120" y1="80" x2="120" y2="100" stroke="#334155" stroke-width="1.1"/>
+      <line x1="214" y1="80" x2="214" y2="100" stroke="#334155" stroke-width="1.1"/>
+      <line x1="161" y1="114" x2="161" y2="123" stroke="#334155" stroke-width="1.1"/>
+      <rect x="108" y="123" width="106" height="14" rx="3" fill="#e2e8f0" stroke="#475569" stroke-width="0.9"/>
+      <text x="161" y="132.5" text-anchor="middle" font-size="6.3" font-weight="700" fill="#1e293b">I/O DEVICES</text>
+    </svg>
+    <div class="fig-cap">Figure 2.4: Random-Scan architecture. No pixel frame buffer — DPU executes line-drawing commands directly from the display list!</div>
+  </div>
+</div>
+
+<!-- Video controller loop & raster vocabulary -->
+<div class="grid-55-45 mt-1">
+  <div class="card mb-0">
+    <div class="card-head"><h3>Video Controller Refresh Loop (x, y Registers)</h3><span class="badge core">Step-by-Step</span></div>
+    <p class="text-sm">Coordinate origin is <strong>lower-left corner (0, 0)</strong> (1st quadrant: +x right, +y up). Uses <strong>two registers</strong>: <code>x-reg</code> and <code>y-reg</code>:</p>
+    <div class="algo">1. Init: x_reg = 0,  y_reg = y_max        <span class="cm">// top-left pixel</span>
+2. Read intensity at (x, y) from Frame Buffer → set beam
+3. x_reg = x_reg + 1  (repeat across current scan line)
+4. End of scan line: x_reg = 0,  y_reg = y_reg − 1
+5. Repeat until bottom line y = 0, then jump back to (0, y_max)!</div>
+  </div>
+  <div class="card mb-0">
+    <div class="card-head"><h3>Must-Know Raster Terms (MCQ Gold!)</h3><span class="badge hot">Definitions</span></div>
+    <ul class="text-sm mb-0">
+      <li><strong>Pixel / Pel:</strong> Picture element (smallest screen point).</li>
+      <li><strong>Bitmap:</strong> Frame buffer for B&amp;W system (<strong>1 bit/pixel</strong>).</li>
+      <li><strong>Pixmap:</strong> Frame buffer with <strong>multiple bits/pixel</strong>.</li>
+      <li><strong>Refresh rate:</strong> Typically <strong>60–80 frames/sec (Hz)</strong>.</li>
+      <li><strong>Scan Conversion:</strong> <em>Major job of display processor!</em> Digitizing geometric shapes into pixel intensities in the frame buffer.</li>
+      <li><strong>Flicker &amp; Interlacing:</strong> Low refresh rate causes visible flashing (<strong>flicker</strong>). Solved by <strong>interlacing</strong> (drawing odd &amp; even scan lines in alternating passes to double perceived rate).</li>
+    </ul>
+  </div>
+</div>
+
+<div class="box trap mt-1">
+  <div class="box-title">&#9888; Memory Math Check (PDF p.18 Quirk Explained!)</div>
+  Formula: <strong>Frame Buffer Size (bytes) = Width &times; Height &times; (bits per pixel &divide; 8)</strong>.
+  Your PDF notes "24 bits/pixel requires 2 MB" without stating resolution — likely a typo/omitted resolution. Check: at <strong>1024&times;1024 &times; 24 bpp</strong> (3 bytes/px) = <strong>3 MB</strong> (3,145,728 bytes); at <strong>800&times;600 &times; 24 bpp</strong> = <strong>1.44 MB</strong>; <strong>2 MB</strong> at 24 bpp holds ~699k pixels.
+</div>
+
+<!-- Master Comparison Table -->
+<h3 class="sub">Complete Side-by-Side: Raster-Scan vs. Random-Scan (Write This Table for Full Marks!)</h3>
+<table class="compact">
+  <thead><tr><th style="width:20%;">Property</th><th style="width:40%;">Raster-Scan Display</th><th style="width:40%;">Random-Scan Display</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Other Names</strong></td><td>TV-technology display</td><td><strong>Vector</strong>, <strong>Stroke-writing</strong>, or <strong>Calligraphic</strong> display</td></tr>
+    <tr><td><strong>Beam Motion</strong></td><td>Sweeps row by row, top to bottom across whole screen</td><td>Directed <strong>only</strong> to lines where picture is drawn</td></tr>
+    <tr><td><strong>Memory Stores</strong></td><td>Pixel intensity values in <strong>Frame Buffer</strong> (bitmap/pixmap)</td><td>Line-drawing commands in <strong>Display File / Display List / Display Program</strong></td></tr>
+    <tr><td><strong>Refresh Rate</strong></td><td>Fixed: <strong>60–80 Hz (frames/sec)</strong></td><td>Depends on the <strong>number of lines</strong> to be drawn</td></tr>
+    <tr><td><strong>Realistic Shading</strong></td><td class="ok">YES — supports rich colors &amp; realistic shaded scenes</td><td class="no">NO — line-drawing only; cannot shade realistic scenes</td></tr>
+    <tr><td><strong>Color CRT Method</strong></td><td><strong>Shadow-Mask</strong> (R/G/B dots, 3 guns)</td><td><strong>Beam-Penetration</strong> (2 layers: red/green, 4 colors)</td></tr>
+    <tr><td><strong>Processor Task</strong></td><td>Display Processor performs <strong>Scan Conversion</strong></td><td>DPU executes vector commands straight from display list</td></tr>
+  </tbody>
+</table>
+
+<!-- ==================== PAGE 4 ==================== -->
+<div class="page-break"></div>
+
+<h2 class="sec"><span class="sec-num">7</span> 10 Input Devices — Grouped Into 3 Easy Clusters <span class="sec-tag">Short Notes &amp; MCQs</span></h2>
+
+<div class="grid-3">
+  <div class="card mb-0">
+    <div class="card-head"><h3>Cluster A: Keys &amp; Steering</h3><span class="badge core">1–4</span></div>
+    <ul class="text-sm mb-0">
+      <li><strong>I. Keyboard:</strong> Primary for <strong>text strings</strong> &amp; non-graphics labels. Special keys: <em>cursor-control keys</em> (select objects/coords) &amp; <em>function keys</em> (1-keystroke shortcuts).</li>
+      <li><strong>II. Mouse:</strong> Hand-held box; bottom wheels/rollers measure movement amount &amp; direction.</li>
+      <li><strong>III. Trackball vs. Spaceball:</strong>
+        <ul>
+          <li><strong>Trackball:</strong> Rotating ball, fingers/palm, <strong>2D</strong>.</li>
+          <li><strong>Spaceball:</strong> Does <strong>NOT</strong> move! <strong>6 degrees of freedom</strong>, <strong>3D</strong>.</li>
+        </ul>
+      </li>
+      <li><strong>IV. Joysticks:</strong> Vertical lever on base (moves <em>or</em> senses pressure). <em>Movable joystick</em> triggers switches for constant-rate cursor motion.</li>
+    </ul>
+  </div>
+  <div class="card mb-0">
+    <div class="card-head"><h3>Cluster B: Draw, Grab &amp; Scan</h3><span class="badge teal">5–7</span></div>
+    <ul class="text-sm mb-0">
+      <li><strong>V. Data Glove:</strong> Grasps <strong>"virtual objects"</strong>; sensors track hand &amp; finger motion (VR!).</li>
+      <li><strong>VI. Digitizers:</strong> Sample discrete 2D/3D points joined by straight lines to approximate curves/surfaces.
+        <ul>
+          <li><strong>Graphics Tablet:</strong> Popular 2D digitizer with <em>hand cursor</em> (cross hairs) or <em>stylus</em> (pencil-shaped).</li>
+        </ul>
+      </li>
+      <li><strong>VII. Image Scanner:</strong> Optically scans drawings, graphs, color/B&amp;W photos, or text into digital storage.</li>
+    </ul>
+  </div>
+  <div class="card mb-0">
+    <div class="card-head"><h3>Cluster C: Point, Touch &amp; Speak</h3><span class="badge">8–10</span></div>
+    <ul class="text-sm mb-0">
+      <li><strong>VIII. Light Pen:</strong> Pencil-shaped; detects light emitted from CRT screen → sends an <strong>electrical pulse</strong> when beam hits the pointed spot to capture its coordinates!</li>
+      <li><strong>IX. Touch Panels:</strong>
+        <ul>
+          <li><strong>Optical:</strong> <strong>Infrared LEDs</strong> on vertical &amp; horizontal edges + detectors opposite → finds interrupted beam.</li>
+          <li><strong>Electrical:</strong> 2 transparent plates — one <em>conducting</em>, one <em>resistive</em>.</li>
+        </ul>
+      </li>
+      <li><strong>X. Voice System:</strong> Matches speech against a <strong>predefined dictionary</strong> of words/phrases.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="box hook mt-1">
+  <div class="box-title">&#9733; Memory Hook — 10 Input Devices (K·M·T·J · D·D·I · L·T·V)</div>
+  <strong>Steering:</strong> Keyboard, Mouse, Trackball/Spaceball, Joystick &nbsp;|&nbsp; <strong>Studio:</strong> Data Glove, Digitizer, Image Scanner &nbsp;|&nbsp; <strong>Direct:</strong> Light Pen, Touch Panel, Voice!
+  &nbsp;<em>(Classic MCQ: Which device has 6 degrees of freedom and doesn't move? <strong>Spaceball!</strong>)</em>
+</div>
+
+<!-- Section 8: Hard Copy -->
+<h2 class="sec"><span class="sec-num">8</span> Hard Copy Output Devices (Printers &amp; Plotters) <span class="sec-tag">Impact vs. Non-Impact</span></h2>
+
+<p class="text-sm">Formats include paper, <strong>35 mm slides</strong>, and <strong>overhead transparencies</strong>. Print quality depends on <strong>dot size</strong> and <strong>dpi (dots per inch)</strong> or <strong>lpi (lines per inch)</strong>.</p>
+
+<table class="compact">
+  <thead><tr><th style="width:14%;">Category</th><th style="width:20%;">Device</th><th style="width:48%;">How It Works (Key Trigger Words!)</th><th style="width:18%;">Memory Image</th></tr></thead>
+  <tbody>
+    <tr><td rowspan="2"><strong>Impact</strong><br><span class="text-xs text-muted">(hits ribbon)</span></td><td><strong>Line Printer</strong></td><td>Presses formatted character faces against an inked ribbon onto paper.</td><td>Rubber stamp</td></tr>
+    <tr><td><strong>Dot Matrix</strong></td><td>Print head with rectangular array of protruding <strong>wire pins</strong> (more pins = higher quality).</td><td>Pin cushion</td></tr>
+    <tr><td rowspan="4"><strong>Non-Impact</strong><br><span class="text-xs text-muted">(no hit)</span></td><td><strong>Laser Printer</strong></td><td>Laser draws charge pattern on rotating photoelectric drum (e.g., <strong>selenium</strong>) → toner sticks → transferred to paper.</td><td>Static photocopier</td></tr>
+    <tr><td><strong>Ink-Jet</strong></td><td>Squirts electrically charged ink across paper on drum; <strong>electric field deflects</strong> stream into dot-matrix patterns.</td><td>Tiny paint sprayer</td></tr>
+    <tr><td><strong>Electrostatic</strong></td><td>Places <strong>negative charge</strong> on paper 1 row at a time → attracts <strong>positively charged toner</strong>.</td><td>Opposite-charge magnet</td></tr>
+    <tr><td><strong>Electro-Thermal</strong></td><td><strong>Heated</strong> dot-matrix print head marks <strong>heat-sensitive paper</strong>.</td><td>ATM receipt paper</td></tr>
+  </tbody>
+</table>
+
+<!-- Section 9: Graphics Software & Coordinates -->
+<h2 class="sec"><span class="sec-num">9</span> Graphics Software, Coordinate Pipeline &amp; Standards <span class="sec-tag">Bridges Directly to Ch 5!</span></h2>
+
+<div class="grid-2">
+  <div class="card mb-0">
+    <div class="card-head"><h3>2 Types of Graphics Software</h3><span class="badge">Easy 2-Mark</span></div>
+    <ol class="text-sm mb-0">
+      <li><strong>General Programming Packages:</strong> Library of graphics functions called inside a high-level programming language (e.g., OpenGL/PHIGS/GKS).</li>
+      <li><strong>Special-Purpose Application Packages:</strong> Ready-made tools for non-programmers (hide low-level graphics math).</li>
+    </ol>
+  </div>
+  <div class="card mb-0">
+    <div class="card-head"><h3>Primary Goal of Standards = <strong>PORTABILITY</strong></h3><span class="badge hot">PDF Typo Alert!</span></div>
+    <p class="text-sm mb-0"><em>PDF p.25 says "probability" — exam word is <strong>PORTABILITY</strong>!</em> Lets graphics software run easily across different hardware systems &amp; languages.</p>
+    <ul class="text-sm mt-1 mb-0">
+      <li><strong>GKS</strong> (1st ISO standard): Graphical Kernel System.</li>
+      <li><strong>PHIGS</strong> (2nd standard): Programmer's Hierarchical Interactive Graphics Standard (extension of GKS).</li>
+      <li><strong>Language Binding:</strong> Maps language-independent standard functions to each language (C, Fortran, etc.).</li>
+      <li><strong>CGI</strong> (Computer Graphics Interface): Device interface standard. <strong>CGM</strong> (Metafile): Archive/transport pictures.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Coordinate Pipeline SVG -->
+<div class="fig mt-2">
+  <svg viewBox="0 0 680 76" width="680" height="76">
+    <defs>
+      <marker id="ca" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 z" fill="#162a45"/>
+      </marker>
+    </defs>
+    <text x="340" y="12" text-anchor="middle" font-size="8" font-weight="800" fill="#162a45">Coordinate Representation Pipeline (Arrows Restored — Dropped in PDF p.24!)</text>
+    <rect x="12" y="22" width="144" height="44" rx="6" fill="#fef6e7" stroke="#a85605" stroke-width="1.2"/>
+    <text x="84" y="37" text-anchor="middle" font-size="7.6" font-weight="800" fill="#a85605">Modeling Coords (x<tspan baseline-shift="sub" font-size="5.5">mc</tspan>, y<tspan baseline-shift="sub" font-size="5.5">mc</tspan>)</text>
+    <text x="84" y="48" text-anchor="middle" font-size="6.4" fill="#334155">aka Local / Master coords</text>
+    <text x="84" y="59" text-anchor="middle" font-size="6.1" fill="#64748b">Build each shape on its own</text>
+    <line x1="156" y1="44" x2="181" y2="44" stroke="#162a45" stroke-width="1.4" marker-end="url(#ca)"/>
+    <text x="169" y="39" text-anchor="middle" font-size="5.4" fill="#475569">Place</text>
+
+    <rect x="183" y="22" width="144" height="44" rx="6" fill="#eef2fc" stroke="#2c4bb0" stroke-width="1.2"/>
+    <text x="255" y="37" text-anchor="middle" font-size="7.6" font-weight="800" fill="#2c4bb0">World Coords (x<tspan baseline-shift="sub" font-size="5.5">wc</tspan>, y<tspan baseline-shift="sub" font-size="5.5">wc</tspan>)</text>
+    <text x="255" y="48" text-anchor="middle" font-size="6.4" fill="#334155">Assemble whole scene</text>
+    <text x="255" y="59" text-anchor="middle" font-size="6.1" fill="#64748b">via modeling transforms</text>
+    <line x1="327" y1="44" x2="352" y2="44" stroke="#162a45" stroke-width="1.4" marker-end="url(#ca)"/>
+    <text x="340" y="39" text-anchor="middle" font-size="5.4" fill="#475569">Norm.</text>
+
+    <rect x="354" y="22" width="144" height="44" rx="6" fill="#f5effa" stroke="#663894" stroke-width="1.2"/>
+    <text x="426" y="37" text-anchor="middle" font-size="7.6" font-weight="800" fill="#663894">Normalized (x<tspan baseline-shift="sub" font-size="5.5">nc</tspan>, y<tspan baseline-shift="sub" font-size="5.5">nc</tspan>)</text>
+    <text x="426" y="48" text-anchor="middle" font-size="6.6" font-weight="700" fill="#334155">0 &le; x<tspan baseline-shift="sub" font-size="5.3">nc</tspan> &le; 1, &nbsp; 0 &le; y<tspan baseline-shift="sub" font-size="5.3">nc</tspan> &le; 1</text>
+    <text x="426" y="59" text-anchor="middle" font-size="6.1" fill="#64748b">Device-independent box</text>
+    <line x1="498" y1="44" x2="523" y2="44" stroke="#162a45" stroke-width="1.4" marker-end="url(#ca)"/>
+    <text x="511" y="39" text-anchor="middle" font-size="5.4" fill="#475569">Map</text>
+
+    <rect x="525" y="22" width="143" height="44" rx="6" fill="#ecf7f1" stroke="#19684a" stroke-width="1.2"/>
+    <text x="596" y="37" text-anchor="middle" font-size="7.6" font-weight="800" fill="#19684a">Device / Screen (x<tspan baseline-shift="sub" font-size="5.5">dc</tspan>, y<tspan baseline-shift="sub" font-size="5.5">dc</tspan>)</text>
+    <text x="596" y="48" text-anchor="middle" font-size="6.5" font-weight="700" fill="#334155">Integers: (0,0) to (x<tspan baseline-shift="sub" font-size="5.3">max</tspan>, y<tspan baseline-shift="sub" font-size="5.3">max</tspan>)</text>
+    <text x="596" y="59" text-anchor="middle" font-size="6.1" fill="#64748b">Actual screen pixels</text>
+  </svg>
+</div>
+
+<div class="grid-55-45 mt-1">
+  <div class="card mb-0">
+    <div class="card-head"><h3>8 Graphics Functions (What a Package Gives You)</h3><span class="badge core">List</span></div>
+    <p class="text-sm mb-0">
+      <strong>1. Output Primitives:</strong> Building blocks (text, points, lines, curves, filled areas, pixel arrays). &nbsp;
+      <strong>2. Attributes:</strong> <em>How</em> a primitive looks (color, style). &nbsp;
+      <strong>3. Geometric Transforms:</strong> Resize/move/rotate in scene. &nbsp;
+      <strong>4. Modeling Transforms:</strong> Place local objects into scene. &nbsp;
+      <strong>5. Viewing Transforms:</strong> Select view &amp; screen region. &nbsp;
+      <strong>6. Structures / Segments / Objects:</strong> Sub-parts of a picture. &nbsp;
+      <strong>7. Input Functions:</strong> Read mouse/tablet/joystick. &nbsp;
+      <strong>8. Control Operations:</strong> Housekeeping (clear screen, init params).
+    </p>
+  </div>
+  <div class="card mb-0">
+    <div class="card-head"><h3>PHIGS Workstation (Single-User I/O Unit)</h3><span class="badge">Exam Q</span></div>
+    <p class="text-sm"><strong>Can be any of 5 things:</strong> (1) single output device, (2) single input device, (3) combined I/O devices, (4) a file, or (5) a window on a video monitor.</p>
+    <p class="text-sm mb-0"><strong>2 values needed to define/use it in code:</strong><br>
+      &#9656; <strong>Workstation Identifier</strong> &nbsp;&nbsp; &#9656; <strong>Workstation Type</strong></p>
+  </div>
+</div>
+
+<!-- Active Recall -->
+<h2 class="sec"><span class="sec-num">10</span> Quick-Fire Active Recall &amp; Viva Bank <span class="sec-tag">10 High-Yield Questions</span></h2>
+<div class="box recall">
+  <div class="grid-2">
+    <div>
+      <div class="qa-item"><span class="q">Q1. What are the 3 parts of an interactive graphics display?</span><br><span class="a">Frame buffer, monitor, and display controller.</span></div>
+      <div class="qa-item"><span class="q">Q2. Define persistence &amp; its link to refresh rate.</span><br><span class="a">Time for phosphor light to decay to 10% of initial intensity. Persistence &prop; 1 / Refresh rate.</span></div>
+      <div class="qa-item"><span class="q">Q3. Aspect ratio 3/4 means?</span><br><span class="a">A vertical line of 3 points equals a horizontal line of 4 points.</span></div>
+      <div class="qa-item"><span class="q">Q4. Which deflection plates cause vertical deflection?</span><br><span class="a">The horizontally mounted plates!</span></div>
+      <div class="qa-item"><span class="q">Q5. Difference between bitmap &amp; pixmap?</span><br><span class="a">Bitmap = 1 bit/pixel (B&amp;W); Pixmap = multiple bits/pixel.</span></div>
+    </div>
+    <div>
+      <div class="qa-item"><span class="q">Q6. What is Scan Conversion?</span><br><span class="a">Display processor task: converting geometric picture definitions into frame buffer pixel intensities.</span></div>
+      <div class="qa-item"><span class="q">Q7. Why does Active Matrix LCD use TFT?</span><br><span class="a">One transistor per pixel controls voltage &amp; stops charge leaking out.</span></div>
+      <div class="qa-item"><span class="q">Q8. Name the EL phosphor &amp; plasma gas.</span><br><span class="a">EL: Zinc sulphide doped with manganese (ZnS:Mn). Plasma: usually Neon.</span></div>
+      <div class="qa-item"><span class="q">Q9. Trackball vs. Spaceball?</span><br><span class="a">Trackball rotates (2D); Spaceball doesn't move, 6 DOF (3D).</span></div>
+      <div class="qa-item"><span class="q">Q10. Primary goal of GKS/PHIGS &amp; coordinate order?</span><br><span class="a">Portability! MC &rarr; WC &rarr; NC [0,1] &rarr; DC [integers].</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="sprint-band">
+  <h3>Last-60-Seconds Lock-In · Chapter 2</h3>
+  <ul>
+    <li><strong>CRT:</strong> Heater+Cathode (boil) &rarr; Control Grid (brightness) &rarr; Anode (accelerate) &rarr; Focus (converge + dynamic focus) &rarr; Deflect (coils / plates) &rarr; Phosphor (Gaussian spot, 10% persistence).</li>
+    <li><strong>Color CRT:</strong> Beam Penetration = 2 layers (R/G), 4 colors, random-scan &nbsp;|&nbsp; Shadow Mask = 3 guns, RGB triad, 24 bpp true color, raster-scan.</li>
+    <li><strong>Flat Panels:</strong> Emissive (Plasma/Neon, Thin-Film EL/ZnS:Mn more power, LED) vs Non-Emissive (LCD twisted nematic + 90&deg; polarizers; Passive vs Active TFT).</li>
+    <li><strong>Scan:</strong> Raster = rows, frame buffer, 60–80 Hz, shading, interlacing &nbsp;|&nbsp; Random = vector/calligraphic, display list, rate &prop; #lines, no shading.</li>
+    <li><strong>Software:</strong> MC &rarr; WC &rarr; NC ([0,1]) &rarr; DC (integers) &nbsp;|&nbsp; Portability = GKS (1st ISO), PHIGS (2nd), CGI (interface), CGM (metafile).</li>
+  </ul>
+</div>
+</body>
+</html>
