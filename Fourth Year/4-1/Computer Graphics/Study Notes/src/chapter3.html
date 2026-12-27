@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Chapter 3 — Scan Conversion, Filled Area Primitives &amp; Antialiasing</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="running-meta">
+  <span class="running-chapter">Chapter 3 · Lines, Circles, Ellipses, Fill &amp; Antialiasing</span>
+  <span class="running-subtitle">Exam-Ready Study Notes · Based on Chapter_3.pdf (pp. 30–59)</span>
+</div>
+
+<!-- ==================== PAGE 1 ==================== -->
+<div class="hero">
+  <div class="hero-kicker">Chapter 3 of 4 Exam Chapters · Algorithms &amp; Numericals</div>
+  <h1>Line, Circle &amp; Ellipse Drawing,<br>Polygon Fill &amp; Antialiasing</h1>
+  <div class="lead">Every algorithm's intuition, derivation, clean pseudocode, symmetry diagram, and verified numerical trace table — with every sign error and typo from the original PDF clearly fixed and flagged!</div>
+  <div class="hero-pills">
+    <span class="pill">Read time: ~30 min</span>
+    <span class="pill">Source: Chapter_3.pdf (30 pp.)</span>
+    <span class="pill">Exam Weight: Derivations · Numericals · Pseudocode · Theory</span>
+    <span class="pill">Zero PDF math errors carried forward!</span>
+  </div>
+</div>
+
+<!-- Mental Map -->
+<div class="fig">
+  <svg viewBox="0 0 690 66" width="690" height="66">
+    <defs><marker id="m3" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#162a45"/></marker></defs>
+    <rect x="6" y="14" width="122" height="44" rx="6" fill="#eef2fc" stroke="#2c4bb0" stroke-width="1.2"/>
+    <text x="67" y="30" text-anchor="middle" font-size="7.6" font-weight="800" fill="#2c4bb0">1. Line Algorithms</text>
+    <text x="67" y="42" text-anchor="middle" font-size="6.4" fill="#334155">Simple &rarr; DDA &rarr; Bresenham</text>
+    <text x="67" y="51" text-anchor="middle" font-size="5.9" fill="#64748b">(fractions &rarr; integer only!)</text>
+    <line x1="128" y1="36" x2="144" y2="36" stroke="#162a45" stroke-width="1.3" marker-end="url(#m3)"/>
+
+    <rect x="146" y="14" width="118" height="44" rx="6" fill="#ecf7f6" stroke="#0b726f" stroke-width="1.2"/>
+    <text x="205" y="30" text-anchor="middle" font-size="7.6" font-weight="800" fill="#0b726f">2. Circle Algorithm</text>
+    <text x="205" y="42" text-anchor="middle" font-size="6.4" fill="#334155">Midpoint Circle (8-way)</text>
+    <text x="205" y="51" text-anchor="middle" font-size="5.9" fill="#64748b">(only 1 octant: 0 &rarr; 45&deg;)</text>
+    <line x1="264" y1="36" x2="280" y2="36" stroke="#162a45" stroke-width="1.3" marker-end="url(#m3)"/>
+
+    <rect x="282" y="14" width="124" height="44" rx="6" fill="#fef6e7" stroke="#a85605" stroke-width="1.2"/>
+    <text x="344" y="30" text-anchor="middle" font-size="7.6" font-weight="800" fill="#a85605">3. Ellipse Algorithm</text>
+    <text x="344" y="42" text-anchor="middle" font-size="6.4" fill="#334155">Midpoint Ellipse (4-way)</text>
+    <text x="344" y="51" text-anchor="middle" font-size="5.9" fill="#64748b">(Q1 split: Region 1 &amp; 2)</text>
+    <line x1="406" y1="36" x2="422" y2="36" stroke="#162a45" stroke-width="1.3" marker-end="url(#m3)"/>
+
+    <rect x="424" y="14" width="132" height="44" rx="6" fill="#ecf7f1" stroke="#19684a" stroke-width="1.2"/>
+    <text x="490" y="30" text-anchor="middle" font-size="7.6" font-weight="800" fill="#19684a">4. Area Fill</text>
+    <text x="490" y="42" text-anchor="middle" font-size="6.4" fill="#334155">Flood · Boundary · Scan-line</text>
+    <text x="490" y="51" text-anchor="middle" font-size="5.9" fill="#64748b">(4/8-conn · coherence)</text>
+    <line x1="556" y1="36" x2="572" y2="36" stroke="#162a45" stroke-width="1.3" marker-end="url(#m3)"/>
+
+    <rect x="574" y="14" width="110" height="44" rx="6" fill="#f5effa" stroke="#663894" stroke-width="1.2"/>
+    <text x="629" y="30" text-anchor="middle" font-size="7.6" font-weight="800" fill="#663894">5. Antialiasing</text>
+    <text x="629" y="42" text-anchor="middle" font-size="6.4" fill="#334155">Nyquist · Smooth Jaggies</text>
+    <text x="629" y="51" text-anchor="middle" font-size="5.9" fill="#64748b">(Super · Area · Phasing)</text>
+  </svg>
+</div>
+
+<!-- Section 1: Simple & DDA -->
+<h2 class="sec"><span class="sec-num">1</span> Line Drawing: Simple Slope-Intercept &amp; DDA <span class="sec-tag">Foundation Algorithms</span></h2>
+
+<div class="box intuition">
+  <div class="box-title">&#9679; Intuition — Stepping Across a Pixel Chessboard</div>
+  Screens are integer grids, not smooth paper. To draw a line, pick the <strong>faster-changing axis</strong> (<code>x</code> when shallow <code>|m| &le; 1</code>, <code>y</code> when steep <code>|m| &gt; 1</code>) so you never leave gaps, step <strong>1 pixel at a time</strong> along it, and calculate the other coordinate!
+</div>
+
+<div class="grid-2">
+  <div class="card mb-0">
+    <div class="card-head"><h3>1. Simple Line Drawing Algorithm</h3><span class="badge">Direct Eq.</span></div>
+    <p class="text-sm">From <strong>y = mx + b</strong> (so <strong>b = y &minus; mx</strong>), endpoints <code>(x1, y1)</code> and <code>(x2, y2)</code>:</p>
+    <div class="math-line" style="font-size:8.4pt;">
+      m = <span class="frac"><span class="num">&Delta;y</span><span class="den">&Delta;x</span></span> = <span class="frac"><span class="num">y<sub>2</sub> &minus; y<sub>1</sub></span><span class="den">x<sub>2</sub> &minus; x<sub>1</sub></span></span> &nbsp;|&nbsp; &Delta;y = m&Delta;x &nbsp;|&nbsp; &Delta;x = <span class="frac"><span class="num">&Delta;y</span><span class="den">m</span></span> &nbsp;|&nbsp; b = y<sub>1</sub> &minus; mx<sub>1</sub>
+    </div>
+    <ul class="text-sm">
+      <li><code>|m| &lt; 1</code>: step <code>&Delta;x</code>, compute <code>&Delta;y = m&Delta;x</code>.</li>
+      <li><code>|m| &gt; 1</code>: step <code>&Delta;y</code>, compute <code>&Delta;x = &Delta;y / m</code>.</li>
+      <li><code>|m| = 1</code>: <code>&Delta;x</code> and <code>&Delta;y</code> increment equally (45&deg; diagonal).</li>
+    </ul>
+    <p class="text-xs text-muted mb-0"><strong>Worked Example (3, 2) &rarr; (7, 8):</strong> <code>m = (8&minus;2)/(7&minus;3) = 6/4 = 3/2 &gt; 1</code> &rArr; step <code>&Delta;y = 1,2,3,4,5,6</code>, <code>&Delta;x = (2/3)&Delta;y</code>:</p>
+    <table class="trace mt-1 mb-0">
+      <thead><tr><th>&Delta;x</th><th>&Delta;y</th><th>x = 3 + &Delta;x</th><th>y = 2 + &Delta;y</th></tr></thead>
+      <tbody>
+        <tr><td>2/3</td><td>1</td><td>11/3 (3.67)</td><td>3</td></tr>
+        <tr><td>4/3</td><td>2</td><td>13/3 (4.33)</td><td>4</td></tr>
+        <tr><td>2</td><td>3</td><td>5</td><td>5</td></tr>
+        <tr><td>8/3</td><td>4</td><td>17/3 (5.67)</td><td>6</td></tr>
+        <tr><td>10/3</td><td>5</td><td>19/3 (6.33)</td><td>7</td></tr>
+        <tr><td>4</td><td>6</td><td>7 (x<sub>2</sub>)</td><td>8 (y<sub>2</sub>)</td></tr>
+      </tbody>
+    </table>
+    <p class="text-xs text-muted mt-1 mb-0"><em>PDF omits start (3,2) &amp; rounding. On screen, round x to: 4, 4, 5, 6, 6, 7.</em></p>
+  </div>
+
+  <div class="card mb-0">
+    <div class="card-head"><h3>2. DDA (Digital Differential Analyzer)</h3><span class="badge core">Incremental</span></div>
+    <p class="text-sm"><strong>Upgrade over Simple:</strong> Instead of multiplying <code>m &times; k</code> every step, just <strong>ADD</strong> the step increment to the previous coordinate, then <strong>round</strong> to the nearest integer!</p>
+    <table class="compact">
+      <thead><tr><th>Direction (m &gt; 0)</th><th>If m &le; 1 (shallow)</th><th>If m &gt; 1 (steep)</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Left &rarr; Right</strong></td><td>&Delta;x = 1, &nbsp; y<sub>k+1</sub> = y<sub>k</sub> + m</td><td>&Delta;y = 1, &nbsp; x<sub>k+1</sub> = x<sub>k</sub> + 1/m</td></tr>
+        <tr><td><strong>Right &rarr; Left</strong></td><td>&Delta;x = &minus;1, &nbsp; y<sub>k+1</sub> = y<sub>k</sub> &minus; m</td><td>&Delta;y = &minus;1, &nbsp; x<sub>k+1</sub> = x<sub>k</sub> &minus; 1/m</td></tr>
+      </tbody>
+    </table>
+    <p class="text-xs text-muted mb-0"><strong>Worked Example (3, 2) &rarr; (7, 8):</strong> <code>m = 3/2 &gt; 1</code> &rArr; <code>y<sub>k+1</sub> = y<sub>k</sub> + 1</code>, <code>x<sub>k+1</sub> = x<sub>k</sub> + 2/3</code>:</p>
+    <table class="trace mt-1 mb-0">
+      <thead><tr><th>k</th><th>x<sub>k+1</sub> = x<sub>k</sub> + 2/3</th><th>y<sub>k+1</sub> = y<sub>k</sub> + 1*</th><th>Plot (round)</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>11/3 (3.67)</td><td>3</td><td>(4, 3)</td></tr>
+        <tr><td>1</td><td>13/3 (4.33)</td><td>4</td><td>(4, 4)</td></tr>
+        <tr><td>2</td><td>15/3 = 5</td><td>5</td><td>(5, 5)</td></tr>
+        <tr><td>3</td><td>17/3 (5.67)</td><td>6</td><td>(6, 6)</td></tr>
+        <tr><td>4</td><td>19/3 (6.33)</td><td>7</td><td>(6, 7)</td></tr>
+        <tr><td>5</td><td>21/3 = 7</td><td>8</td><td>(7, 8)</td></tr>
+      </tbody>
+    </table>
+    <p class="text-xs text-muted mt-1 mb-0"><em>*PDF typo: header prints <code>y<sub>k+1</sub> = y<sub>k</sub> + m</code>; actual rule is <code>y<sub>k</sub> + 1</code>! Also: floating-point additions + rounding make DDA slower &amp; drift-prone on long lines &rarr; enter Bresenham!</em></p>
+  </div>
+</div>
+
+<!-- Section 2: Bresenham's Line -->
+<h2 class="sec"><span class="sec-num">2</span> Bresenham’s Line Algorithm (0 &lt; m &lt; 1) <span class="sec-tag">Most Asked Derivation + Numerical!</span></h2>
+
+<div class="box intuition">
+  <div class="box-title">&#9679; Everyday Analogy — Tug-of-War With Zero Fractions!</div>
+  You just plotted pixel <code>(x<sub>k</sub>, y<sub>k</sub>)</code>. Moving right to <code>x<sub>k</sub>+1</code>, you only have <strong>2 choices</strong>: stay FLAT at <code>y<sub>k</sub></code>, or step UP to <code>y<sub>k</sub>+1</code>. Measure vertical gap <code>d<sub>1</sub></code> (to lower pixel) and <code>d<sub>2</sub></code> (to upper pixel). Multiply <code>(d<sub>1</sub> &minus; d<sub>2</sub>)</code> by <code>&Delta;x</code> to kill every fraction! If <strong>P<sub>k</sub> &lt; 0</strong>, lower pixel wins; if <strong>P<sub>k</sub> &ge; 0</strong>, upper pixel wins!
+</div>
+
+<div class="grid-55-45">
+  <div class="card mb-0">
+    <div class="card-head"><h3>Clean Full Derivation (Exam-Ready!)</h3><span class="badge hot">Integer Only</span></div>
+    <p class="text-sm mb-0">Exact line at <code>x<sub>k+1</sub> = x<sub>k</sub> + 1</code>: &nbsp; <span class="math-inline">y = m(x<sub>k</sub> + 1) + b</span></p>
+    <ul class="text-sm mt-1">
+      <li><span class="math-inline">d<sub>1</sub> = y &minus; y<sub>k</sub> = m(x<sub>k</sub> + 1) + b &minus; y<sub>k</sub></span></li>
+      <li><span class="math-inline">d<sub>2</sub> = (y<sub>k</sub> + 1) &minus; y = y<sub>k</sub> + 1 &minus; m(x<sub>k</sub> + 1) &minus; b</span></li>
+      <li><span class="math-inline">d<sub>1</sub> &minus; d<sub>2</sub> = 2m(x<sub>k</sub> + 1) + 2b &minus; 2y<sub>k</sub> &minus; 1</span></li>
+    </ul>
+    <p class="text-sm mb-0">Multiply by <code>&Delta;x</code> (since <code>m = &Delta;y/&Delta;x</code>, <code>&Delta;x &gt; 0</code> preserves sign):</p>
+    <div class="box formula" style="padding:4px 7px;margin:3px 0;">
+      <div class="math-line" style="font-size:8.4pt;">
+        P<sub>k</sub> = &Delta;x(d<sub>1</sub> &minus; d<sub>2</sub>) = 2&Delta;y&middot;x<sub>k</sub> &minus; 2&Delta;x&middot;y<sub>k</sub> + C &nbsp; <span style="font-size:7pt;">[C = 2&Delta;y + &Delta;x(2b&minus;1)]</span>
+      </div>
+      <div class="math-line" style="font-size:8.4pt;">
+        P<sub>k+1</sub> = P<sub>k</sub> + 2&Delta;y &minus; 2&Delta;x(y<sub>k+1</sub> &minus; y<sub>k</sub>) &nbsp;|&nbsp; <strong>P<sub>0</sub> = 2&Delta;y &minus; &Delta;x</strong>
+      </div>
+    </div>
+    <p class="text-xs text-muted mb-0"><em>Proof of P<sub>0</sub>: plug (x<sub>0</sub>, y<sub>0</sub>) and b = y<sub>0</sub> &minus; (&Delta;y/&Delta;x)x<sub>0</sub> into P<sub>k</sub> &rarr; all x<sub>0</sub>, y<sub>0</sub> cancel! (Note: PDF eq. (4) typos <code>y<sub>k</sub>+1</code> for <code>y<sub>k+1</sub></code>.)</em></p>
+  </div>
+
+  <div class="fig">
+    <svg viewBox="0 0 265 136" width="265" height="136">
+      <!-- Pixel grid -->
+      <line x1="40" y1="20" x2="225" y2="20" stroke="#cbd5e1" stroke-width="0.9"/>
+      <line x1="40" y1="62" x2="225" y2="62" stroke="#cbd5e1" stroke-width="0.9"/>
+      <line x1="40" y1="104" x2="225" y2="104" stroke="#cbd5e1" stroke-width="0.9"/>
+      <line x1="65" y1="10" x2="65" y2="115" stroke="#cbd5e1" stroke-width="0.9"/>
+      <line x1="150" y1="10" x2="150" y2="115" stroke="#cbd5e1" stroke-width="0.9"/>
+      <line x1="215" y1="10" x2="215" y2="115" stroke="#cbd5e1" stroke-width="0.9"/>
+      <!-- Labels axes -->
+      <text x="26" y="107" text-anchor="end" font-size="7" font-weight="700" fill="#334155">y<tspan baseline-shift="sub" font-size="5">k</tspan></text>
+      <text x="26" y="65" text-anchor="end" font-size="7" font-weight="700" fill="#334155">y<tspan baseline-shift="sub" font-size="5">k</tspan>+1</text>
+      <text x="65" y="127" text-anchor="middle" font-size="7" font-weight="700" fill="#334155">x<tspan baseline-shift="sub" font-size="5">k</tspan></text>
+      <text x="150" y="127" text-anchor="middle" font-size="7" font-weight="700" fill="#334155">x<tspan baseline-shift="sub" font-size="5">k</tspan>+1</text>
+      <!-- True line -->
+      <line x1="45" y1="112" x2="228" y2="47" stroke="#2c4bb0" stroke-width="2.2"/>
+      <text x="200" y="42" text-anchor="middle" font-size="6.6" font-weight="700" fill="#2c4bb0">y = mx + b</text>
+      <!-- Current pixel -->
+      <circle cx="65" cy="104" r="5" fill="#162a45"/>
+      <!-- Candidate pixels -->
+      <circle cx="150" cy="104" r="4.5" fill="#fef6e7" stroke="#a85605" stroke-width="1.5"/>
+      <circle cx="150" cy="62" r="4.5" fill="#ecf7f1" stroke="#19684a" stroke-width="1.5"/>
+      <!-- True point on line at x_k+1 -->
+      <circle cx="150" cy="74.8" r="3" fill="#2c4bb0"/>
+      <!-- d1 and d2 braces -->
+      <line x1="158" y1="75" x2="158" y2="104" stroke="#a85605" stroke-width="1.8"/>
+      <text x="169" y="92" font-size="7.4" font-weight="800" fill="#a85605">d<tspan baseline-shift="sub" font-size="5">1</tspan></text>
+      <line x1="158" y1="62" x2="158" y2="75" stroke="#19684a" stroke-width="1.8"/>
+      <text x="169" y="71" font-size="7.4" font-weight="800" fill="#19684a">d<tspan baseline-shift="sub" font-size="5">2</tspan></text>
+      <text x="195" y="92" font-size="6.1" fill="#475569">Here d<tspan baseline-shift="sub" font-size="4.8">2</tspan> &lt; d<tspan baseline-shift="sub" font-size="4.8">1</tspan></text>
+      <text x="195" y="100" font-size="6.1" font-weight="700" fill="#19684a">&rArr; pick y<tspan baseline-shift="sub" font-size="4.8">k</tspan>+1!</text>
+    </svg>
+    <div class="fig-cap">Figure 3.1: At x<sub>k</sub>+1, compare d<sub>1</sub> vs. d<sub>2</sub>. P<sub>k</sub> = &Delta;x(d<sub>1</sub> &minus; d<sub>2</sub>) avoids all division!</div>
+  </div>
+</div>
+
+<!-- Algorithm + Worked Example -->
+<div class="grid-45-55 mt-1">
+  <div class="card mb-0">
+    <div class="card-head"><h3>Bresenham Algorithm (5 Steps)</h3><span class="badge core">Memorize!</span></div>
+    <div class="algo">1. Input endpoints; store left point in (x<sub>0</sub>, y<sub>0</sub>).
+2. Plot first point (x<sub>0</sub>, y<sub>0</sub>).
+3. Compute constants:
+     &Delta;x = x<sub>end</sub> &minus; x<sub>0</sub>,   &Delta;y = y<sub>end</sub> &minus; y<sub>0</sub>
+     2&Delta;y,   2&Delta;y &minus; 2&Delta;x,   P<sub>0</sub> = 2&Delta;y &minus; &Delta;x
+4. For k = 0 to &Delta;x &minus; 1:
+     <span class="kw">if</span> (P<sub>k</sub> &lt; 0):
+       plot (x<sub>k</sub> + 1, y<sub>k</sub>)
+       P<sub>k+1</sub> = P<sub>k</sub> + 2&Delta;y
+     <span class="kw">else</span>:                <span class="cm">// P<sub>k</sub> &ge; 0 (PDF omits =)</span>
+       plot (x<sub>k</sub> + 1, y<sub>k</sub> + 1)
+       P<sub>k+1</sub> = P<sub>k</sub> + 2&Delta;y &minus; 2&Delta;x
+5. Repeat &Delta;x times until (x<sub>end</sub>, y<sub>end</sub>).</div>
+    <div class="box hook mb-0 mt-1" style="padding:4px 7px;">
+      <div class="box-title">&#9733; Tiny Sign Check</div>
+      <strong>Negative P<sub>k</sub></strong> = stay flat (just add <code>+2&Delta;y</code>).<br>
+      <strong>Zero / Positive P<sub>k</sub></strong> = climb up (add <code>+2&Delta;y &minus; 2&Delta;x</code>).
+    </div>
+  </div>
+
+  <div class="box example" style="margin:0;">
+    <div class="box-title">&#9658; Worked Example: (20, 10) &rarr; (30, 18) &nbsp;|&nbsp; &Delta;x=10, &Delta;y=8, m=0.8</div>
+    <div class="text-xs mb-0"><strong>Constants:</strong> <code>2&Delta;y = 16</code>, <code>2&Delta;y &minus; 2&Delta;x = &minus;4</code>, <code>P<sub>0</sub> = 2(8) &minus; 10 = 6</code>. Start plot: <strong>(20, 10)</strong>.</div>
+    <table class="trace mt-1 mb-0">
+      <thead><tr><th>k</th><th>P<sub>k</sub></th><th>Rule</th><th>Next P<sub>k+1</sub></th><th>Plot (x<sub>k+1</sub>, y<sub>k+1</sub>)</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>6</td><td>&ge;0 (&minus;4)</td><td>6 &minus; 4 = 2</td><td>(21, 11)</td></tr>
+        <tr><td>1</td><td>2</td><td>&ge;0 (&minus;4)</td><td>2 &minus; 4 = &minus;2</td><td>(22, 12)</td></tr>
+        <tr><td>2</td><td>&minus;2</td><td>&lt;0 (+16)</td><td>&minus;2 + 16 = 14</td><td>(23, 12)</td></tr>
+        <tr><td>3</td><td>14</td><td>&ge;0 (&minus;4)</td><td>14 &minus; 4 = 10</td><td>(24, 13)</td></tr>
+        <tr><td>4</td><td>10</td><td>&ge;0 (&minus;4)</td><td>10 &minus; 4 = 6</td><td>(25, 14)</td></tr>
+        <tr><td>5</td><td>6</td><td>&ge;0 (&minus;4)</td><td>6 &minus; 4 = 2</td><td>(26, 15)</td></tr>
+        <tr><td>6</td><td>2</td><td>&ge;0 (&minus;4)</td><td>2 &minus; 4 = &minus;2</td><td>(27, 16)</td></tr>
+        <tr><td>7</td><td>&minus;2</td><td>&lt;0 (+16)</td><td>&minus;2 + 16 = 14</td><td>(28, 16)</td></tr>
+        <tr><td>8</td><td>14</td><td>&ge;0 (&minus;4)</td><td>14 &minus; 4 = 10</td><td>(29, 17)</td></tr>
+        <tr><td>9</td><td>10</td><td>&ge;0 (&minus;4)</td><td>10 &minus; 4 = 6</td><td>(30, 18) &#10003;</td></tr>
+      </tbody>
+    </table>
+    <div class="text-xs text-muted mt-1">All 10 steps exact! Notice the pattern: only integer + and &minus; inside the loop!</div>
+  </div>
+</div>
+
+<!-- ==================== PAGE 2 ==================== -->
+<div class="page-break"></div>
+
+<h2 class="sec"><span class="sec-num">3</span> Midpoint Circle Generating Algorithm <span class="sec-tag">8-Way Symmetry · Integer Fast!</span></h2>
+
+<div class="grid-60-40">
+  <div>
+    <div class="card mb-0">
+      <div class="card-head"><h3>Circle Equations &amp; Why We Only Compute 1/8th!</h3><span class="badge teal">Save 87.5% Work</span></div>
+      <ul class="text-sm">
+        <li><strong>Cartesian:</strong> <span class="math-inline">(x &minus; x<sub>c</sub>)&sup2; + (y &minus; y<sub>c</sub>)&sup2; = r&sup2;</span> &nbsp; (at origin: <span class="math-inline">x&sup2; + y&sup2; = r&sup2;</span>)</li>
+        <li><strong>Direct (bad — uneven gaps &amp; slow &radic;):</strong> <span class="math-inline">y = y<sub>c</sub> &plusmn; &radic;(r&sup2; &minus; (x<sub>c</sub> &minus; x)&sup2;)</span></li>
+        <li><strong>Polar (good but needs sin/cos):</strong> <span class="math-inline">x = x<sub>c</sub> + r cos&theta;, &nbsp; y = y<sub>c</sub> + r sin&theta;</span></li>
+        <li><strong>8-Way Symmetry:</strong> Compute just 1 octant from <strong>(0, r)</strong> to <strong>x = y</strong> (45&deg;), then mirror to all 8 octants and translate by <strong>(x<sub>c</sub>, y<sub>c</sub>)</strong>!</li>
+      </ul>
+    </div>
+    <div class="box intuition">
+      <div class="box-title">&#9679; Everyday Analogy — Pizza Slices!</div>
+      A circle is 8 identical pizza slices. Draw the crust on <strong>one</strong> slice (top, moving right until x = y), then stamp its mirror image onto the other 7 slices!
+    </div>
+  </div>
+  <div class="fig">
+    <svg viewBox="0 0 215 150" width="215" height="150">
+      <circle cx="107" cy="75" r="48" fill="none" stroke="#162a45" stroke-width="1.4"/>
+      <!-- Highlighted computed octant -->
+      <path d="M107,75 L107,27 A48,48 0 0,1 141,41 Z" fill="rgba(11,114,111,0.22)" stroke="#0b726f" stroke-width="1.8"/>
+      <!-- Axes & diagonals -->
+      <line x1="48" y1="75" x2="166" y2="75" stroke="#94a3b8" stroke-width="0.9"/>
+      <line x1="107" y1="16" x2="107" y2="134" stroke="#94a3b8" stroke-width="0.9"/>
+      <line x1="65" y1="33" x2="149" y2="117" stroke="#cbd5e1" stroke-width="0.8" stroke-dasharray="3,2"/>
+      <line x1="65" y1="117" x2="149" y2="33" stroke="#cbd5e1" stroke-width="0.8" stroke-dasharray="3,2"/>
+      <!-- 8 coordinate labels -->
+      <text x="128" y="21" font-size="6.4" font-weight="800" fill="#0b726f">(x, y)&#9733;</text>
+      <text x="155" y="55" font-size="6.2" font-weight="700" fill="#334155">(y, x)</text>
+      <text x="155" y="100" font-size="6.2" font-weight="700" fill="#334155">(y, &minus;x)</text>
+      <text x="125" y="135" font-size="6.2" font-weight="700" fill="#334155">(x, &minus;y)</text>
+      <text x="64" y="135" font-size="6.2" font-weight="700" fill="#334155">(&minus;x, &minus;y)</text>
+      <text x="33" y="100" font-size="6.2" font-weight="700" fill="#334155">(&minus;y, &minus;x)</text>
+      <text x="35" y="55" font-size="6.2" font-weight="700" fill="#334155">(&minus;y, x)</text>
+      <text x="67" y="21" font-size="6.2" font-weight="700" fill="#334155">(&minus;x, y)</text>
+      <text x="120" y="54" font-size="5.8" font-weight="700" fill="#0b726f">45&deg;</text>
+    </svg>
+    <div class="fig-cap">Figure 3.2: 8-Way Symmetry — compute only &#9733; octant (x=0 &rarr; x=y).</div>
+  </div>
+</div>
+
+<!-- Midpoint Circle Derivation -->
+<div class="card mt-1">
+  <div class="card-head"><h3>Midpoint Circle Derivation (Step-by-Step)</h3><span class="badge hot">Check Midpoint Sign!</span></div>
+  <div class="grid-55-45">
+    <div class="text-sm">
+      <p><strong>Circle function:</strong> <span class="math-inline">F<sub>circle</sub>(x, y) = x&sup2; + y&sup2; &minus; r&sup2;</span> &nbsp; (<code>&lt;0</code> inside, <code>=0</code> on, <code>&gt;0</code> outside).</p>
+      <p>From <code>(x<sub>k</sub>, y<sub>k</sub>)</code>, candidate pixels are <strong>(x<sub>k</sub>+1, y<sub>k</sub>)</strong> and <strong>(x<sub>k</sub>+1, y<sub>k</sub>&minus;1)</strong>. Test their <strong>midpoint</strong> <code>(x<sub>k</sub>+1, y<sub>k</sub> &minus; &frac12;)</code>:</p>
+      <div class="box formula" style="padding:4px 7px;">
+        <div class="math-line" style="font-size:8.2pt;">P<sub>k</sub> = F<sub>circle</sub>(x<sub>k</sub>+1, y<sub>k</sub>&minus;&frac12;) = (x<sub>k</sub>+1)&sup2; + (y<sub>k</sub>&minus;&frac12;)&sup2; &minus; r&sup2;</div>
+        <div class="math-line" style="font-size:8.2pt;"><strong>P<sub>0</sub></strong> = F(1, r&minus;&frac12;) = <span class="frac"><span class="num">5</span><span class="den">4</span></span> &minus; r &nbsp; &approx; &nbsp; <strong>1 &minus; r</strong> (integer r)</div>
+      </div>
+      <p class="mb-0"><strong>Recursive update:</strong> <span class="math-inline">P<sub>k+1</sub> = P<sub>k</sub> + 2(x<sub>k</sub>+1) + (y<sub>k+1</sub>&sup2;&minus;y<sub>k</sub>&sup2;) &minus; (y<sub>k+1</sub>&minus;y<sub>k</sub>) + 1</span></p>
+      <ul class="mt-1 mb-0">
+        <li>If <strong>P<sub>k</sub> &lt; 0</strong> (midpoint inside): pick <code>(x<sub>k</sub>+1, y<sub>k</sub>)</code>, &nbsp; <strong>P<sub>k+1</sub> = P<sub>k</sub> + 2x<sub>k+1</sub> + 1</strong></li>
+        <li>If <strong>P<sub>k</sub> &ge; 0</strong> (midpoint outside/on): pick <code>(x<sub>k</sub>+1, y<sub>k</sub>&minus;1)</code>, &nbsp; <strong>P<sub>k+1</sub> = P<sub>k</sub> + 2x<sub>k+1</sub> + 1 &minus; 2y<sub>k+1</sub></strong></li>
+      </ul>
+    </div>
+    <div class="algo" style="margin:0;">1. Input r, (x<sub>c</sub>, y<sub>c</sub>). Set (x<sub>0</sub>, y<sub>0</sub>) = (0, r).
+2. P<sub>0</sub> = 1 &minus; r   <span class="cm">(exact: 5/4 &minus; r)</span>
+3. Repeat while x &lt; y:
+     x = x + 1
+     <span class="kw">if</span> (P &lt; 0):
+       P = P + 2x + 1        <span class="cm">// y stays same</span>
+     <span class="kw">else</span>:
+       y = y &minus; 1
+       P = P + 2x + 1 &minus; 2y   <span class="cm">// y drops by 1</span>
+     Plot 8 symmetric pts shifted by (x<sub>c</sub>, y<sub>c</sub>)!
+<span class="cm">// Helper: 2x<sub>k+1</sub> = 2x<sub>k</sub>+2,  2y<sub>k+1</sub> = 2y<sub>k</sub>&minus;2</span></div>
+  </div>
+</div>
+
+<!-- Worked Example Circle r = 10 -->
+<div class="grid-60-40 mt-1">
+  <div class="box example" style="margin:0;">
+    <div class="box-title">&#9658; Worked Example: Midpoint Circle, r = 10 (Center at Origin)</div>
+    <div class="text-xs mb-0">Start: <code>(x<sub>0</sub>, y<sub>0</sub>) = (0, 10)</code>, <code>P<sub>0</sub> = 1 &minus; 10 = &minus;9</code>, <code>2x<sub>0</sub> = 0</code>, <code>2y<sub>0</sub> = 20</code>. Loop until <code>x = y</code>:</div>
+    <table class="trace mt-1 mb-0">
+      <thead><tr><th>k</th><th>P<sub>k</sub></th><th>Rule</th><th>(x<sub>k+1</sub>, y<sub>k+1</sub>)</th><th>2x<sub>k+1</sub></th><th>2y<sub>k+1</sub></th><th>Next P<sub>k+1</sub></th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>&minus;9</td><td>&lt;0 (keep y)</td><td>(1, 10)</td><td>2</td><td>20</td><td>&minus;9+2+1 = &minus;6</td></tr>
+        <tr><td>1</td><td>&minus;6</td><td>&lt;0 (keep y)</td><td>(2, 10)</td><td>4</td><td>20</td><td>&minus;6+4+1 = &minus;1</td></tr>
+        <tr><td>2</td><td>&minus;1</td><td>&lt;0 (keep y)</td><td>(3, 10)</td><td>6</td><td>20</td><td>&minus;1+6+1 = 6</td></tr>
+        <tr><td>3</td><td>6</td><td>&ge;0 (y&minus;1)</td><td>(4, 9)</td><td>8</td><td>18</td><td>6+8+1&minus;18 = &minus;3</td></tr>
+        <tr><td>4</td><td>&minus;3</td><td>&lt;0 (keep y)</td><td>(5, 9)</td><td>10</td><td>18</td><td>&minus;3+10+1 = 8</td></tr>
+        <tr><td>5</td><td>8</td><td>&ge;0 (y&minus;1)</td><td>(6, 8)</td><td>12</td><td><strong>16*</strong></td><td>8+12+1&minus;16 = 5</td></tr>
+        <tr><td>6</td><td>5</td><td>&ge;0 (y&minus;1)</td><td>(7, 7)</td><td>14</td><td><strong>14*</strong></td><td>STOP (x = y!)</td></tr>
+      </tbody>
+    </table>
+    <div class="text-xs mt-1" style="color:#a12b42;"><strong>&#9888; PDF p.41 Typo Fixed:</strong> Rows k=5, 6 print <code>2y<sub>k+1</sub> = 18, 16</code>, which is wrong! Since y=8 and y=7, true values are <strong>16 and 14</strong> (and the PDF itself subtracted 16 to get P<sub>6</sub>=5!).</div>
+  </div>
+  <div class="fig">
+    <svg viewBox="0 0 210 150" width="210" height="150">
+      <!-- grid -->
+      <text x="105" y="12" text-anchor="middle" font-size="7.2" font-weight="800" fill="#162a45">Plotted Octant (r = 10)</text>
+      <path d="M35,125 L165,125" stroke="#94a3b8" stroke-width="0.9"/>
+      <path d="M35,125 L35,20" stroke="#94a3b8" stroke-width="0.9"/>
+      <!-- True quarter circle arc -->
+      <path d="M35,25 A100,100 0 0,1 135,125" fill="none" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="3,2"/>
+      <!-- 45° line -->
+      <line x1="35" y1="125" x2="115" y2="45" stroke="#0b726f" stroke-width="0.8" stroke-dasharray="2,2"/>
+      <!-- Plotted pixels (scale: 10px per unit, origin=(35,125)) -->
+      <rect x="31" y="21" width="8" height="8" rx="1" fill="#19684a"/>
+      <rect x="41" y="21" width="8" height="8" rx="1" fill="#19684a"/>
+      <rect x="51" y="21" width="8" height="8" rx="1" fill="#19684a"/>
+      <rect x="61" y="21" width="8" height="8" rx="1" fill="#19684a"/>
+      <rect x="71" y="31" width="8" height="8" rx="1" fill="#19684a"/>
+      <rect x="81" y="31" width="8" height="8" rx="1" fill="#19684a"/>
+      <rect x="91" y="41" width="8" height="8" rx="1" fill="#19684a"/>
+      <rect x="101" y="51" width="8" height="8" rx="1" fill="#a85605"/>
+      <text x="53" y="18" font-size="6" font-weight="700" fill="#19684a">(0,10)..(3,10)</text>
+      <text x="112" y="58" font-size="6.1" font-weight="700" fill="#a85605">(7,7) stop</text>
+      <text x="105" y="138" text-anchor="middle" font-size="6.3" fill="#475569">x &rarr; (then mirror to 7 other octants!)</text>
+    </svg>
+  </div>
+</div>
+
+<!-- ==================== PAGE 3 ==================== -->
+<div class="page-break"></div>
+
+<h2 class="sec"><span class="sec-num">4</span> Midpoint Ellipse Generating Algorithm <span class="sec-tag">4-Way Symmetry · 2 Regions!</span></h2>
+
+<div class="grid-60-40">
+  <div>
+    <div class="card mb-0">
+      <div class="card-head"><h3>Ellipse Properties &amp; Why Q1 Splits Into 2 Regions</h3><span class="badge core">Key Concept</span></div>
+      <ul class="text-sm">
+        <li><strong>Definition:</strong> Set of points with constant sum of distances to 2 foci: <code>d<sub>1</sub> + d<sub>2</sub> = const</code> (general conic: <code>Ax&sup2; + By&sup2; + Cxy + Dx + Ey + F = 0</code>).</li>
+        <li><strong>Standard equation:</strong> <span class="frac"><span class="num">(x &minus; x<sub>c</sub>)&sup2;</span><span class="den">r<sub>x</sub>&sup2;</span></span> + <span class="frac"><span class="num">(y &minus; y<sub>c</sub>)&sup2;</span><span class="den">r<sub>y</sub>&sup2;</span></span> = 1 &nbsp;|&nbsp; <strong>Polar:</strong> <code>x = x<sub>c</sub> + r<sub>x</sub>cos&theta;, y = y<sub>c</sub> + r<sub>y</sub>sin&theta;</code></li>
+        <li><strong>Only 4-way symmetry</strong> (NOT 8-way, because <code>r<sub>x</sub> &ne; r<sub>y</sub></code>!): <code>(x,y), (&minus;x,y), (&minus;x,&minus;y), (x,&minus;y)</code>.</li>
+        <li><strong>Ellipse function:</strong> <span class="math-inline">F<sub>ellipse</sub>(x,y) = r<sub>y</sub>&sup2;x&sup2; + r<sub>x</sub>&sup2;y&sup2; &minus; r<sub>x</sub>&sup2;r<sub>y</sub>&sup2;</span> &nbsp; (<code>&lt;0</code> in, <code>=0</code> on, <code>&gt;0</code> out).</li>
+        <li><strong>Slope:</strong> <span class="math-inline">dy/dx = &minus;(2r<sub>y</sub>&sup2;x) / (2r<sub>x</sub>&sup2;y)</span>. Switch from <strong>Region 1 &rarr; Region 2</strong> when <strong>slope = &minus;1</strong>, i.e. <strong>2r<sub>y</sub>&sup2;x &ge; 2r<sub>x</sub>&sup2;y</strong>!</li>
+      </ul>
+    </div>
+  </div>
+  <div class="fig">
+    <svg viewBox="0 0 235 128" width="235" height="128">
+      <!-- Axes -->
+      <line x1="20" y1="108" x2="215" y2="108" stroke="#94a3b8" stroke-width="0.9"/>
+      <line x1="36" y1="10" x2="36" y2="120" stroke="#94a3b8" stroke-width="0.9"/>
+      <!-- Quarter ellipse rx=140, ry=84 -->
+      <path d="M36,24 A140,84 0 0,1 143,62" fill="none" stroke="#2c4bb0" stroke-width="2.6"/>
+      <path d="M143,62 A140,84 0 0,1 176,108" fill="none" stroke="#a85605" stroke-width="2.6"/>
+      <!-- Boundary point -->
+      <circle cx="143" cy="62" r="4" fill="#162a45"/>
+      <line x1="120" y1="45" x2="164" y2="79" stroke="#162a45" stroke-width="1" stroke-dasharray="3,2"/>
+      <text x="166" y="54" font-size="6.4" font-weight="800" fill="#162a45">m = &minus;1</text>
+      <text x="166" y="63" font-size="5.8" fill="#475569">2r<tspan baseline-shift="sub" font-size="4.4">y</tspan>&sup2;x = 2r<tspan baseline-shift="sub" font-size="4.4">x</tspan>&sup2;y</text>
+      <!-- Labels -->
+      <text x="90" y="21" font-size="7" font-weight="800" fill="#2c4bb0">Region 1: |m| &lt; 1</text>
+      <text x="90" y="30" font-size="5.9" fill="#475569">Unit step in +x</text>
+      <text x="180" y="88" text-anchor="middle" font-size="7" font-weight="800" fill="#a85605">Region 2</text>
+      <text x="180" y="96" text-anchor="middle" font-size="5.9" fill="#475569">|m| &gt; 1, step &minus;y</text>
+      <text x="20" y="26" font-size="6.2" font-weight="700" fill="#334155">(0, r<tspan baseline-shift="sub" font-size="4.6">y</tspan>)</text>
+      <text x="176" y="119" text-anchor="middle" font-size="6.2" font-weight="700" fill="#334155">(r<tspan baseline-shift="sub" font-size="4.6">x</tspan>, 0)</text>
+    </svg>
+    <div class="fig-cap">Figure 3.3: Q1 split at slope m = &minus;1 (4-way symmetry).</div>
+  </div>
+</div>
+
+<!-- Region 1 vs Region 2 Equations (Corrected!) -->
+<div class="grid-2 mt-1">
+  <div class="card mb-0" style="border-top:3px solid var(--indigo);">
+    <div class="card-head"><h3>Region 1 Equations (Start: (0, r<sub>y</sub>), step +x)</h3><span class="badge core">Unit &Delta;x</span></div>
+    <p class="text-xs mb-0">Stop when <strong>2r<sub>y</sub>&sup2;x &ge; 2r<sub>x</sub>&sup2;y</strong>. Midpoint: <code>(x<sub>k</sub>+1, y<sub>k</sub> &minus; &frac12;)</code>.</p>
+    <div class="box formula" style="padding:4px 6px;">
+      <div class="math-line" style="font-size:8pt;"><strong>P<sub>0</sub><sup>1</sup> = r<sub>y</sub>&sup2; &minus; r<sub>x</sub>&sup2;r<sub>y</sub> + &frac14;r<sub>x</sub>&sup2;</strong> &nbsp;<span style="color:#a12b42;font-size:6.4pt;">(corrected +!)</span></div>
+    </div>
+    <ul class="text-sm mb-0">
+      <li>If <strong>P<sub>k</sub><sup>1</sup> &lt; 0</strong>: plot <code>(x<sub>k</sub>+1, y<sub>k</sub>)</code><br><code>P<sub>k+1</sub><sup>1</sup> = P<sub>k</sub><sup>1</sup> + 2r<sub>y</sub>&sup2;x<sub>k+1</sub> + r<sub>y</sub>&sup2;</code></li>
+      <li>If <strong>P<sub>k</sub><sup>1</sup> &ge; 0</strong>: plot <code>(x<sub>k</sub>+1, y<sub>k</sub>&minus;1)</code><br><code>P<sub>k+1</sub><sup>1</sup> = P<sub>k</sub><sup>1</sup> + 2r<sub>y</sub>&sup2;x<sub>k+1</sub> &minus; 2r<sub>x</sub>&sup2;y<sub>k+1</sub> + r<sub>y</sub>&sup2;</code></li>
+    </ul>
+  </div>
+
+  <div class="card mb-0" style="border-top:3px solid var(--amber);">
+    <div class="card-head"><h3>Region 2 Equations (Start: last R1 pt, step &minus;y)</h3><span class="badge">Unit &minus;&Delta;y</span></div>
+    <p class="text-xs mb-0">Stop when <strong>y = 0</strong>. Midpoint: <code>(x<sub>k</sub> + &frac12;, y<sub>k</sub> &minus; 1)</code>.</p>
+    <div class="box formula" style="padding:4px 6px;">
+      <div class="math-line" style="font-size:7.6pt;"><strong>P<sub>0</sub><sup>2</sup> = r<sub>y</sub>&sup2;(x<sub>0</sub>+&frac12;)&sup2; + r<sub>x</sub>&sup2;(y<sub>0</sub>&minus;1)&sup2; &minus; r<sub>x</sub>&sup2;r<sub>y</sub>&sup2;</strong> <span style="color:#a12b42;font-size:6.3pt;">(+)</span></div>
+    </div>
+    <ul class="text-sm mb-0">
+      <li>If <strong>P<sub>k</sub><sup>2</sup> &gt; 0</strong> (outside!): plot <code>(x<sub>k</sub>, y<sub>k</sub>&minus;1)</code><br><code>P<sub>k+1</sub><sup>2</sup> = P<sub>k</sub><sup>2</sup> &minus; 2r<sub>x</sub>&sup2;y<sub>k+1</sub> + r<sub>x</sub>&sup2;</code></li>
+      <li>If <strong>P<sub>k</sub><sup>2</sup> &le; 0</strong> (inside!): plot <code>(x<sub>k</sub>+1, y<sub>k</sub>&minus;1)</code><br><code>P<sub>k+1</sub><sup>2</sup> = P<sub>k</sub><sup>2</sup> + 2r<sub>y</sub>&sup2;x<sub>k+1</sub> &minus; 2r<sub>x</sub>&sup2;y<sub>k+1</sub> + r<sub>x</sub>&sup2;</code></li>
+    </ul>
+  </div>
+</div>
+
+<div class="box trap mt-1">
+  <div class="box-title">&#9888; Sign Flips Between Region 1 &amp; Region 2 (Memorize This!)</div>
+  In Region 1, you test <strong>&lt; 0</strong> to keep <code>y</code> flat (because stepping right moves toward inside). In Region 2, you test <strong>&gt; 0</strong> to keep <code>x</code> flat (because stepping down keeps you closer to outer curve)!
+  Also notice: Region 1 adds <strong>+r<sub>y</sub>&sup2;</strong>; Region 2 adds <strong>+r<sub>x</sub>&sup2;</strong>. PDF pp. 45–47 wrongly printed minus signs in P<sub>0</sub><sup>1</sup> and P<sub>0</sub><sup>2</sup> — ALWAYS use <strong>+</strong> as shown above!
+</div>
+
+<!-- Worked Example: Ellipse rx=8, ry=6 -->
+<div class="box example mt-1">
+  <div class="box-title">&#9658; Worked Example: Midpoint Ellipse, r<sub>x</sub> = 8, r<sub>y</sub> = 6 (r<sub>x</sub>&sup2;=64, r<sub>y</sub>&sup2;=36, r<sub>x</sub>&sup2;r<sub>y</sub>&sup2;=2304, 2r<sub>y</sub>&sup2;=72, 2r<sub>x</sub>&sup2;=128)</div>
+  <div class="grid-60-40">
+    <div>
+      <p class="text-xs mb-0"><strong>Region 1:</strong> Start <code>(0, 6)</code>, <code>P<sub>0</sub><sup>1</sup> = 36 &minus; 64(6) + &frac14;(64) = 36 &minus; 384 + 16 = <strong>&minus;332</strong></code>. Initial: <code>2r<sub>y</sub>&sup2;x = 0</code>, <code>2r<sub>x</sub>&sup2;y = 768</code>.</p>
+      <table class="trace mt-1 mb-0">
+        <thead><tr><th>k</th><th>P<sub>k</sub><sup>1</sup></th><th>(x<sub>k+1</sub>, y<sub>k+1</sub>)</th><th>2r<sub>y</sub>&sup2;x<sub>k+1</sub></th><th>2r<sub>x</sub>&sup2;y<sub>k+1</sub></th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>&minus;332</td><td>(1, 6)</td><td>72</td><td>768</td></tr>
+          <tr><td>1</td><td>&minus;224</td><td>(2, 6)</td><td>144</td><td>768</td></tr>
+          <tr><td>2</td><td>&minus;44</td><td>(3, 6)</td><td>216</td><td>768</td></tr>
+          <tr><td>3</td><td>208</td><td>(4, 5)</td><td>288</td><td>640</td></tr>
+          <tr><td>4</td><td>&minus;108</td><td>(5, 5)</td><td>360</td><td>640</td></tr>
+          <tr><td>5</td><td>288</td><td>(6, 4)</td><td>432</td><td>512</td></tr>
+          <tr><td>6</td><td>244</td><td>(7, 3)</td><td><strong>504</strong></td><td><strong>384</strong></td></tr>
+        </tbody>
+      </table>
+      <p class="text-xs text-muted mt-1 mb-0">Exit R1 because <strong>504 &gt; 384</strong> (2r<sub>y</sub>&sup2;x &ge; 2r<sub>x</sub>&sup2;y)! Last point = <strong>(7, 3)</strong>.</p>
+    </div>
+    <div>
+      <p class="text-xs mb-0"><strong>Region 2:</strong> Start <code>(x<sub>0</sub>, y<sub>0</sub>) = (7, 3)</code>. Compute true <strong>P<sub>0</sub><sup>2</sup></strong>:<br><code>36(7.5)&sup2; + 64(2)&sup2; &minus; 2304 = 2025 + 256 &minus; 2304 = <strong>&minus;23</strong></code></p>
+      <table class="trace mt-1 mb-0">
+        <thead><tr><th>k</th><th>True P<sub>k</sub><sup>2</sup></th><th>(x<sub>k+1</sub>, y<sub>k+1</sub>)</th><th>2r<sub>y</sub>&sup2;x</th><th>2r<sub>x</sub>&sup2;y</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td><strong>&minus;23</strong></td><td>(8, 2)</td><td>576</td><td>256</td></tr>
+          <tr><td>1</td><td><strong>361</strong></td><td>(8, 1)</td><td>576</td><td>128</td></tr>
+          <tr><td>2</td><td><strong>297</strong></td><td>(8, 0)</td><td>&mdash;</td><td>&mdash;</td></tr>
+        </tbody>
+      </table>
+      <p class="text-xs mt-1 mb-0" style="color:#a12b42;"><strong>&#9888; PDF p.49 Errors Caught:</strong><br>
+      &bull; PDF writes <code>P<sub>0</sub><sup>2</sup>=&minus;151</code> (forgot to square <code>2</code>!).<br>
+      &bull; PDF writes <code>P<sub>1</sub><sup>2</sup>=233</code> (true: <code>&minus;23+576&minus;256+64 = <strong>361</strong></code>).<br>
+      &bull; PDF writes <code>P<sub>2</sub><sup>2</sup>=745</code> (wrongly added <code>576</code> when P&gt;0! True: <code>361&minus;128+64 = <strong>297</strong></code>). Plotted coords (8,2), (8,1), (8,0) match!</p>
+    </div>
+  </div>
+</div>
+
+<!-- Comparison of Scan-Conversion Algorithms -->
+<h3 class="sub">Master Comparison: Scan-Conversion Algorithms (Ch 3 Part 1)</h3>
+<table class="compact">
+  <thead><tr><th>Algorithm</th><th>Arithmetic</th><th>Symmetry</th><th>Key Initial P<sub>0</sub></th><th>Strength / Weakness</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Simple Line</strong></td><td>Float multiply + round</td><td>&mdash;</td><td>b = y<sub>1</sub> &minus; mx<sub>1</sub></td><td>Easiest formula; slow &amp; repeated multiplication</td></tr>
+    <tr><td><strong>DDA Line</strong></td><td>Float add + round</td><td>&mdash;</td><td>m = &Delta;y / &Delta;x</td><td>Simpler than simple; rounding drift &amp; float cost</td></tr>
+    <tr><td><strong>Bresenham Line</strong></td><td><strong>Integer + / &minus; only</strong></td><td>&mdash;</td><td><strong>2&Delta;y &minus; &Delta;x</strong></td><td>Fastest, exact, no drift; ideal for hardware</td></tr>
+    <tr><td><strong>Midpoint Circle</strong></td><td><strong>Integer + / &minus; only</strong></td><td><strong>8-way</strong></td><td><strong>1 &minus; r</strong> (5/4 &minus; r)</td><td>Computes 1 octant (x=0 &rarr; x=y); zero &radic; or sin/cos</td></tr>
+    <tr><td><strong>Midpoint Ellipse</strong></td><td>Mostly integer (¼ term)</td><td><strong>4-way</strong></td><td>R1: r<sub>y</sub>&sup2;&minus;r<sub>x</sub>&sup2;r<sub>y</sub>+&frac14;r<sub>x</sub>&sup2;</td><td>2 regions split at 2r<sub>y</sub>&sup2;x = 2r<sub>x</sub>&sup2;y (slope &minus;1)</td></tr>
+  </tbody>
+</table>
+
+<!-- ==================== PAGE 4 ==================== -->
+<div class="page-break"></div>
+
+<h2 class="sec"><span class="sec-num">5</span> Filled Area Primitives: Flood-Fill, Boundary-Fill &amp; Scan-Line Fill <span class="sec-tag">Regions &amp; Pseudocode</span></h2>
+
+<div class="grid-60-40">
+  <div class="card mb-0">
+    <div class="card-head"><h3>Two Kinds of Polygon Regions &amp; Two Fill Strategies</h3><span class="badge teal">Know the Diff!</span></div>
+    <table class="compact mb-0">
+      <thead><tr><th>Feature</th><th>Flood-Fill</th><th>Boundary-Fill</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Region Type</strong></td><td><strong>Interior-defined</strong> (know the interior <code>oldcolor</code>)</td><td><strong>Boundary-defined</strong> (know the outline <code>boundary</code> color)</td></tr>
+        <tr><td><strong>Stopping Rule</strong></td><td>Replace pixel <strong>while</strong> <code>getPixel(x,y) == oldcolor</code></td><td>Fill pixel <strong>while</strong> <code>current != boundary &amp;&amp; current != fill</code></td></tr>
+        <tr><td><strong>Use When...</strong></td><td>No single outline color (e.g., multicolor border / paint bucket)</td><td>Clean solid single-color border surrounds shape</td></tr>
+      </tbody>
+    </table>
+    <p class="text-xs text-muted mt-1 mb-0"><strong>4-Connected</strong> checks Right, Left, Up, Down. &nbsp;<strong>8-Connected</strong> checks those 4 <em>plus</em> the 4 diagonals — reaches diagonal corners too!</p>
+  </div>
+  <div class="fig">
+    <svg viewBox="0 0 230 98" width="230" height="98">
+      <!-- 4-connected -->
+      <text x="56" y="12" text-anchor="middle" font-size="7.2" font-weight="800" fill="#2c4bb0">4-Connected</text>
+      <rect x="44" y="20" width="24" height="22" fill="#dbeafe" stroke="#2c4bb0"/>
+      <rect x="20" y="42" width="24" height="22" fill="#dbeafe" stroke="#2c4bb0"/>
+      <rect x="44" y="42" width="24" height="22" fill="#162a45" stroke="#162a45"/>
+      <rect x="68" y="42" width="24" height="22" fill="#dbeafe" stroke="#2c4bb0"/>
+      <rect x="44" y="64" width="24" height="22" fill="#dbeafe" stroke="#2c4bb0"/>
+      <text x="56" y="56" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">S</text>
+      <text x="56" y="34" text-anchor="middle" font-size="6.8" fill="#1e3a8a">P</text>
+      <text x="32" y="56" text-anchor="middle" font-size="6.8" fill="#1e3a8a">P</text>
+      <text x="80" y="56" text-anchor="middle" font-size="6.8" fill="#1e3a8a">P</text>
+      <text x="56" y="78" text-anchor="middle" font-size="6.8" fill="#1e3a8a">P</text>
+      <!-- 8-connected -->
+      <text x="172" y="12" text-anchor="middle" font-size="7.2" font-weight="800" fill="#0b726f">8-Connected</text>
+      <rect x="136" y="20" width="24" height="22" fill="#ccfbf1" stroke="#0b726f"/>
+      <rect x="160" y="20" width="24" height="22" fill="#ccfbf1" stroke="#0b726f"/>
+      <rect x="184" y="20" width="24" height="22" fill="#ccfbf1" stroke="#0b726f"/>
+      <rect x="136" y="42" width="24" height="22" fill="#ccfbf1" stroke="#0b726f"/>
+      <rect x="160" y="42" width="24" height="22" fill="#162a45" stroke="#162a45"/>
+      <rect x="184" y="42" width="24" height="22" fill="#ccfbf1" stroke="#0b726f"/>
+      <rect x="136" y="64" width="24" height="22" fill="#ccfbf1" stroke="#0b726f"/>
+      <rect x="160" y="64" width="24" height="22" fill="#ccfbf1" stroke="#0b726f"/>
+      <rect x="184" y="64" width="24" height="22" fill="#ccfbf1" stroke="#0b726f"/>
+      <text x="172" y="56" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">S</text>
+      <text x="148" y="34" text-anchor="middle" font-size="6.5" fill="#115e59">D</text><text x="172" y="34" text-anchor="middle" font-size="6.5" fill="#115e59">P</text><text x="196" y="34" text-anchor="middle" font-size="6.5" fill="#115e59">D</text>
+      <text x="148" y="56" text-anchor="middle" font-size="6.5" fill="#115e59">P</text><text x="196" y="56" text-anchor="middle" font-size="6.5" fill="#115e59">P</text>
+      <text x="148" y="78" text-anchor="middle" font-size="6.5" fill="#115e59">D</text><text x="172" y="78" text-anchor="middle" font-size="6.5" fill="#115e59">P</text><text x="196" y="78" text-anchor="middle" font-size="6.5" fill="#115e59">D</text>
+    </svg>
+    <div class="fig-cap">Figure 3.4: Seed S expands to 4 cardinal (P) or 8 (+ diagonal D) neighbors.</div>
+  </div>
+</div>
+
+<!-- Corrected Pseudocodes -->
+<div class="grid-2 mt-1">
+  <div>
+    <div class="algo"><span class="cm">// FLOOD-FILL (4-conn; add 4 diagonals for floodfill8!)</span>
+<span class="kw">void</span> floodfill4(<span class="kw">int</span> x, <span class="kw">int</span> y, <span class="kw">int</span> fill, <span class="kw">int</span> old) {
+  <span class="kw">if</span> (getPixel(x, y) == old) {
+    setColor(fill);  setPixel(x, y);
+    floodfill4(x+1, y, fill, old);
+    floodfill4(x-1, y, fill, old);
+    floodfill4(x, y+1, fill, old);
+    floodfill4(x, y-1, fill, old);
+    <span class="cm">// For 8-conn: also call floodfill8 on</span>
+    <span class="cm">// (x+1,y+1),(x+1,y-1),(x-1,y+1),(x-1,y-1)</span>
+  }
+} <span class="cm">// PDF p.52 BUG: floodfill8 called floodfill4!</span></div>
+  </div>
+  <div>
+    <div class="algo"><span class="cm">// BOUNDARY-FILL (4-conn; add 4 diagonals for 8-conn!)</span>
+<span class="kw">void</span> boundaryfill4(<span class="kw">int</span> x, <span class="kw">int</span> y, <span class="kw">int</span> fill, <span class="kw">int</span> bnd) {
+  <span class="kw">int</span> cur = getPixel(x, y); <span class="cm">// PDF missed ;</span>
+  <span class="kw">if</span> ((cur != bnd) &amp;&amp; (cur != fill)) {
+    setColor(fill);  setPixel(x, y); <span class="cm">// NOT setPixel(fill)!</span>
+    boundaryfill4(x+1, y, fill, bnd);
+    boundaryfill4(x-1, y, fill, bnd);
+    boundaryfill4(x, y+1, fill, bnd);
+    boundaryfill4(x, y-1, fill, bnd);
+    <span class="cm">// For 8-conn: recurse boundaryfill8 on all 8!</span>
+  }
+}</div>
+  </div>
+</div>
+
+<!-- Scan-Line Polygon Fill -->
+<h3 class="sub mt-2">Scan-Line Polygon Fill Algorithm (Pairing, Vertex Rule &amp; Coherence!)</h3>
+<div class="grid-55-45">
+  <div>
+    <p class="text-sm"><strong>Intuition:</strong> Drag a horizontal ruler down the polygon one row at a time. Mark every wall crossing, sort left-to-right, and color <strong>between pairs</strong>: <code>[x<sub>1</sub>..x<sub>2</sub>]</code>, <code>[x<sub>3</sub>..x<sub>4</sub>]</code>! <em>(PDF example spans: <code>10&rarr;14</code> and <code>18&rarr;24</code>.)</em></p>
+    <p class="text-sm"><strong>Vertex Intersection Trap (Classic Exam Q!):</strong> A scan line hitting a vertex touches <strong>2 edges</strong> at once. Check whether those 2 edges sit on the <strong>same side</strong> or <strong>opposite sides</strong>:</p>
+    <ul class="text-sm">
+      <li><strong>Same side</strong> (local min/max "V" or "&Lambda;"): keep <strong>2</strong> intersections &rarr; count stays <strong>EVEN</strong> &rarr; correct interior spans!</li>
+      <li><strong>Opposite sides</strong> (edge continues straight across): counting 2 makes total <strong>ODD</strong> (e.g., 5!) &rarr; must count as <strong>1</strong> (shorten edge) to keep parity right!</li>
+    </ul>
+    <p class="text-sm mb-0"><strong>Coherence (Smart Speedup):</strong> Adjacent scan lines look almost identical! Since <code>y<sub>k+1</sub> &minus; y<sub>k</sub> = 1</code>, compute next x incrementally:<br>
+    <span class="math-inline"><strong>x<sub>k+1</sub> = x<sub>k</sub> + 1/m = x<sub>k</sub> + &Delta;x/&Delta;y</strong></span> &nbsp; (general: <code>x<sub>k</sub> = x<sub>0</sub> + k/m</code>).<br>
+    <strong>Integer-only counter trick</strong> (for <code>0 &le; &Delta;x &le; &Delta;y</code>): start <code>counter=0</code>; each scan line <code>counter += &Delta;x</code>; when <code>counter &ge; &Delta;y</code>, do <code>x++</code> and <code>counter &minus;= &Delta;y</code>!</p>
+  </div>
+  <div class="fig">
+    <svg viewBox="0 0 260 128" width="260" height="128">
+      <!-- Concave polygon -->
+      <polygon points="28,22 72,22 108,54 156,22 222,22 222,108 28,108" fill="#f1f5f9" stroke="#162a45" stroke-width="1.6"/>
+      <!-- Scan line y' through local min (108,54): SAME SIDE = 2 -->
+      <line x1="12" y1="54" x2="240" y2="54" stroke="#19684a" stroke-width="1.4" stroke-dasharray="4,2"/>
+      <circle cx="28" cy="54" r="3.2" fill="#19684a"/>
+      <circle cx="108" cy="54" r="4" fill="#a85605"/>
+      <circle cx="222" cy="54" r="3.2" fill="#19684a"/>
+      <!-- filled spans -->
+      <line x1="28" y1="54" x2="108" y2="54" stroke="rgba(25,104,74,0.4)" stroke-width="6"/>
+      <line x1="108" y1="54" x2="222" y2="54" stroke="rgba(25,104,74,0.4)" stroke-width="6"/>
+      <text x="19" y="51" font-size="6.2" font-weight="800" fill="#19684a">1</text>
+      <rect x="74" y="38" width="68" height="11" rx="3" fill="rgba(255,255,255,0.92)"/>
+      <text x="108" y="46.5" text-anchor="middle" font-size="6.3" font-weight="800" fill="#a85605">2 (same side!)</text>
+      <text x="230" y="51" font-size="6.2" font-weight="800" fill="#19684a">1</text>
+      <text x="128" y="69" text-anchor="middle" font-size="6.1" font-weight="700" fill="#19684a">Total = 1+2+1 = 4 (EVEN &check;)</text>
+
+      <!-- Opposite sides mini sketch on bottom -->
+      <rect x="20" y="80" width="220" height="42" rx="4" fill="#fdf0f2" stroke="#f3c4cd" stroke-width="0.9"/>
+      <text x="130" y="92" text-anchor="middle" font-size="6.4" font-weight="800" fill="#a12b42">Contrast: Opposite-Side Vertex (count = 1, NOT 2!)</text>
+      <polyline points="62,96 76,107 62,118" fill="none" stroke="#162a45" stroke-width="1.5"/>
+      <line x1="48" y1="107" x2="98" y2="107" stroke="#a12b42" stroke-width="1.3" stroke-dasharray="3,2"/>
+      <circle cx="76" cy="107" r="3" fill="#a12b42"/>
+      <text x="165" y="105" text-anchor="middle" font-size="6" fill="#334155">1 edge goes UP, 1 goes DOWN</text>
+      <text x="165" y="114" text-anchor="middle" font-size="6" font-weight="700" fill="#a12b42">&rarr; count as 1 (prevents odd total!)</text>
+    </svg>
+    <div class="fig-cap">Figure 3.5: Vertex Rule (correcting PDF p.56 label mix-up between y and y').</div>
+  </div>
+</div>
+
+<!-- ==================== PAGE 6: ANTIALIASING + RECALL + LOCK-IN ==================== -->
+<div class="page-break"></div>
+
+<h2 class="sec" style="margin-top:0;"><span class="sec-num">6</span> Antialiasing &amp; Nyquist Sampling <span class="sec-tag">Must-Know Diagram + Formulas</span></h2>
+
+<div class="grid-55-45">
+  <div class="card mb-0">
+    <div class="card-head"><h3>Aliasing &amp; Nyquist Sampling Theorem</h3><span class="badge hot">Formula!</span></div>
+    <p class="text-sm"><strong>Aliasing:</strong> Information distortion caused by <strong>low-frequency sampling</strong> (shows up as jagged "staircase" edges on diagonal lines!). <strong>Antialiasing</strong> compensates for under-sampling to smooth raster lines.</p>
+    <div class="box formula" style="padding:4px 7px;">
+      <div class="math-line" style="font-size:8.4pt;">
+        <strong>Nyquist Rate:</strong> f<sub>s</sub> = 2 f<sub>max</sub> &nbsp;&nbsp;|&nbsp;&nbsp; <strong>Interval:</strong> &Delta;x<sub>s</sub> &le; <span class="frac"><span class="num">&Delta;x<sub>cycle</sub></span><span class="den">2</span></span> &nbsp; (&Delta;x<sub>cycle</sub> = <span class="frac"><span class="num">1</span><span class="den">f<sub>max</sub></span></span>)
+      </div>
+    </div>
+    <p class="text-xs text-muted mb-0"><strong>PDF p.58–59 Insight:</strong> Sampling every <strong><code>1.5 &times; &Delta;x<sub>cycle</sub></code></strong> is <strong>3&times; too slow</strong> (<code>1.5 / 0.5 = 3</code>), turning 6 sharp wave peaks into 2 fake broad triangles!</p>
+  </div>
+  <div class="card mb-0">
+    <div class="card-head"><h3>3 Antialiasing Techniques (Memorize All 3!)</h3><span class="badge core">Easy 6-Mark</span></div>
+    <ol class="text-sm mb-0">
+      <li><strong>Super-sampling (Post-filtering):</strong> Pretend the screen has a <strong>finer grid</strong> — sample multiple sub-pixels per pixel, then average to set one final intensity (high-res sample &rarr; low-res display).</li>
+      <li><strong>Area Sampling (Pre-filtering):</strong> Color each pixel based on the <strong>fraction of pixel area overlapped</strong> by the object (softens edges smoothly!).</li>
+      <li><strong>Pixel Phasing:</strong> Shift pixel display locations slightly by <strong>"micro-positioning" the electron beam</strong> to better match true object geometry!</li>
+    </ol>
+  </div>
+</div>
+
+<!-- Nyquist Under-sampling Visual Diagram -->
+<div class="fig mt-1">
+  <svg viewBox="0 0 680 112" width="680" height="112">
+    <!-- Left panel: original wave with sparse samples -->
+    <text x="175" y="13" text-anchor="middle" font-size="7.6" font-weight="800" fill="#2c4bb0">Original High-Freq Wave (6 Cycles) + Under-Sampling (*)</text>
+    <line x1="22" y1="84" x2="328" y2="84" stroke="#94a3b8" stroke-width="0.9"/>
+    <polyline points="25,84 49,26 73,84 97,26 121,84 145,26 169,84 193,26 217,84 241,26 265,84 289,26 313,84" fill="none" stroke="#2c4bb0" stroke-width="1.8"/>
+    <!-- Samples at 1.5x cycle (cycle=48px, 1.5x=72px) -->
+    <circle cx="37" cy="55" r="3.8" fill="#a12b42"/>
+    <circle cx="109" cy="55" r="3.8" fill="#a12b42"/>
+    <circle cx="181" cy="55" r="3.8" fill="#a12b42"/>
+    <circle cx="253" cy="55" r="3.8" fill="#a12b42"/>
+    <circle cx="325" cy="55" r="3.8" fill="#a12b42"/>
+    <text x="175" y="99" text-anchor="middle" font-size="6.6" font-weight="700" fill="#a12b42">&#9679; Sampling interval = 1.5 &times; &Delta;x<tspan baseline-shift="sub" font-size="4.8">cycle</tspan> (3&times; wider than Nyquist &Delta;x<tspan baseline-shift="sub" font-size="4.8">cycle</tspan>/2!)</text>
+    <!-- Arrow -->
+    <line x1="336" y1="56" x2="368" y2="56" stroke="#162a45" stroke-width="1.8"/>
+    <polygon points="368,52 376,56 368,60" fill="#162a45"/>
+    <text x="354" y="49" text-anchor="middle" font-size="6" font-weight="800" fill="#162a45">Result</text>
+    <!-- Right panel: fake aliased triangles -->
+    <text x="528" y="13" text-anchor="middle" font-size="7.6" font-weight="800" fill="#a12b42">Reconstructed Aliased Wave (Only 2 Fake Peaks!)</text>
+    <line x1="388" y1="84" x2="664" y2="84" stroke="#94a3b8" stroke-width="0.9"/>
+    <polygon points="395,84 460,28 525,84" fill="rgba(161,43,66,0.14)" stroke="#a12b42" stroke-width="1.9"/>
+    <polygon points="525,84 590,28 655,84" fill="rgba(161,43,66,0.14)" stroke="#a12b42" stroke-width="1.9"/>
+    <line x1="460" y1="28" x2="460" y2="84" stroke="#a12b42" stroke-width="0.9" stroke-dasharray="3,2"/>
+    <line x1="590" y1="28" x2="590" y2="84" stroke="#a12b42" stroke-width="0.9" stroke-dasharray="3,2"/>
+    <text x="528" y="99" text-anchor="middle" font-size="6.6" fill="#475569">Low-frequency distortion = <tspan font-weight="800" fill="#a12b42">Aliasing</tspan> (fine detail lost forever!)</text>
+  </svg>
+  <div class="fig-cap">Figure 3.6: Under-sampling distortion (redrawn cleanly from Chapter_3.pdf p. 58).</div>
+</div>
+
+<!-- Worked Integer Scan-Line Counter Example -->
+<div class="box example mt-1">
+  <div class="box-title">&#9658; Bonus Quick Example — Integer Scan-Line Edge Counter (PDF p. 58)</div>
+  <div class="text-xs">Edge with <strong>&Delta;x = 2, &Delta;y = 5</strong> (slope <code>m = 5/2</code>, so true step is <code>&Delta;x/&Delta;y = 0.4</code> per row). Start <code>x = 10, counter = 0</code>:
+  &nbsp;Row 1: <code>c = 0+2 = 2 &lt; 5</code> &rarr; <strong>x=10</strong> &nbsp;|&nbsp;
+  Row 2: <code>c = 2+2 = 4 &lt; 5</code> &rarr; <strong>x=10</strong> &nbsp;|&nbsp;
+  Row 3: <code>c = 4+2 = 6 &ge; 5</code> &rarr; <code>x++</code>, <code>c=1</code> &rarr; <strong>x=11</strong> &nbsp;|&nbsp;
+  Row 4: <code>c = 1+2 = 3 &lt; 5</code> &rarr; <strong>x=11</strong> &nbsp;|&nbsp;
+  Row 5: <code>c = 3+2 = 5 &ge; 5</code> &rarr; <code>x++</code>, <code>c=0</code> &rarr; <strong>x=12</strong>! <em>(Zero floating point!)</em></div>
+</div>
+
+<!-- Active Recall -->
+<h2 class="sec"><span class="sec-num">7</span> Quick-Fire Active Recall &amp; Viva Bank <span class="sec-tag">10 High-Yield Questions</span></h2>
+<div class="box recall">
+  <div class="grid-2">
+    <div>
+      <div class="qa-item"><span class="q">Q1. Why is Bresenham better than DDA?</span><br><span class="a">Uses only integer + and &minus; (no floats, no rounding, no drift).</span></div>
+      <div class="qa-item"><span class="q">Q2. Bresenham P<sub>0</sub> and updates (0 &lt; m &lt; 1)?</span><br><span class="a">P<sub>0</sub> = 2&Delta;y &minus; &Delta;x. If &lt;0: +2&Delta;y (y same); if &ge;0: +2&Delta;y &minus; 2&Delta;x (y+1).</span></div>
+      <div class="qa-item"><span class="q">Q3. Circle symmetry &amp; P<sub>0</sub>?</span><br><span class="a">8-way symmetry (0 to x=y). P<sub>0</sub> = 5/4 &minus; r &approx; 1 &minus; r.</span></div>
+      <div class="qa-item"><span class="q">Q4. Ellipse symmetry &amp; Region 1&rarr;2 switch?</span><br><span class="a">4-way symmetry. Switch when slope = &minus;1, i.e., 2r<sub>y</sub>&sup2;x &ge; 2r<sub>x</sub>&sup2;y.</span></div>
+      <div class="qa-item"><span class="q">Q5. True Midpoint Ellipse P<sub>0</sub><sup>1</sup>?</span><br><span class="a">r<sub>y</sub>&sup2; &minus; r<sub>x</sub>&sup2;r<sub>y</sub> + &frac14;r<sub>x</sub>&sup2; (PLUS &frac14;r<sub>x</sub>&sup2;, fixing PDF typo!).</span></div>
+    </div>
+    <div>
+      <div class="qa-item"><span class="q">Q6. Flood-fill vs. Boundary-fill?</span><br><span class="a">Flood fills interior-defined (== oldcolor); Boundary fills boundary-defined (!= boundary &amp;&amp; != fill).</span></div>
+      <div class="qa-item"><span class="q">Q7. Same-side vs. opposite-side vertex in scan-line fill?</span><br><span class="a">Same side: count 2 (even ok). Opposite sides: count 1 (avoid odd parity).</span></div>
+      <div class="qa-item"><span class="q">Q8. What is coherence &amp; incremental x formula?</span><br><span class="a">Reusing similarity of adjacent scan lines: x<sub>k+1</sub> = x<sub>k</sub> + 1/m.</span></div>
+      <div class="qa-item"><span class="q">Q9. State the Nyquist sampling rate &amp; interval.</span><br><span class="a">f<sub>s</sub> = 2f<sub>max</sub>; &Delta;x<sub>s</sub> &le; &Delta;x<sub>cycle</sub> / 2.</span></div>
+      <div class="qa-item"><span class="q">Q10. Post-filtering vs. Pre-filtering vs. Pixel Phasing?</span><br><span class="a">Super-sampling = post; Area sampling = pre; Phasing = micro-shift beam.</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="sprint-band">
+  <h3>Last-60-Seconds Lock-In · Chapter 3</h3>
+  <ul>
+    <li><strong>Bresenham Line:</strong> <code>P<sub>0</sub> = 2&Delta;y &minus; &Delta;x</code>; &lt;0 &rarr; <code>+2&Delta;y</code>; &ge;0 &rarr; <code>+2&Delta;y &minus; 2&Delta;x</code> &amp; <code>y++</code>.</li>
+    <li><strong>Midpoint Circle (8-way):</strong> <code>P<sub>0</sub> = 1&minus;r</code>; &lt;0 &rarr; <code>+2x<sub>k+1</sub>+1</code>; &ge;0 &rarr; <code>+2x<sub>k+1</sub>+1&minus;2y<sub>k+1</sub></code> &amp; <code>y&minus;&minus;</code>.</li>
+    <li><strong>Midpoint Ellipse (4-way):</strong> R1 <code>P<sub>0</sub><sup>1</sup>=r<sub>y</sub>&sup2;&minus;r<sub>x</sub>&sup2;r<sub>y</sub>+&frac14;r<sub>x</sub>&sup2;</code> until <code>2r<sub>y</sub>&sup2;x &ge; 2r<sub>x</sub>&sup2;y</code>; R2 tests <code>&gt;0</code> vs <code>&le;0</code> until <code>y=0</code>.</li>
+    <li><strong>Fill:</strong> Flood (<code>==old</code>) · Boundary (<code>!=bnd &amp;&amp; !=fill</code>) · Scan-line (sort pairs, same-side=2, opp=1, <code>x<sub>k+1</sub>=x<sub>k</sub>+1/m</code>).</li>
+    <li><strong>Antialiasing:</strong> <code>f<sub>s</sub>=2f<sub>max</sub></code> · Super-sampling (post) · Area sampling (pre) · Pixel phasing (micro-position beam).</li>
+  </ul>
+</div>
+</body>
+</html>
