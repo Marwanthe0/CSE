@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Master Cheat Sheet — Computer Graphics Chapters 1, 2, 3 &amp; 5</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  @page { size: A4 portrait; margin: 9mm 9mm 11mm 9mm; }
+  @page :first { margin-top: 8mm; }
+  body { font-size: 7.45pt; line-height: 1.3; }
+  .cs-head {
+    background: linear-gradient(135deg, #0f2036 0%, #1d3c63 55%, #0c6966 100%);
+    color: #fff; border-radius: 7px; padding: 8px 13px; margin-bottom: 6px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .cs-head h1 { font-size: 13.5pt; font-weight: 900; letter-spacing: -0.2px; }
+  .cs-head .sub { font-size: 7.2pt; color: rgba(255,255,255,0.88); }
+  .cs-sec {
+    border: 0.9px solid #cbd5e1; border-radius: 6px; padding: 5px 7px; margin-bottom: 5.5px;
+    break-inside: avoid; page-break-inside: avoid;
+  }
+  .cs-bar {
+    font-size: 7.6pt; font-weight: 900; letter-spacing: 0.4px; text-transform: uppercase;
+    padding: 2px 6px; border-radius: 3.5px; color: #fff; margin-bottom: 4px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .b-ch1 { background: #0b726f; }
+  .b-ch2 { background: #2c4bb0; }
+  .b-ch3 { background: #a85605; }
+  .b-ch5 { background: #663894; }
+  .b-trap { background: #a12b42; }
+  table.cs td, table.cs th { padding: 1.8px 3.8px; font-size: 6.85pt; line-height: 1.24; }
+  .cs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .cs-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; }
+  .mini-mat { font-family: "Cambria Math", Georgia, serif; font-size: 7pt; }
+</style>
+</head>
+<body>
+<div class="running-meta">
+  <span class="running-chapter">MASTER CHEAT SHEET · Ch 1, 2, 3 &amp; 5</span>
+  <span class="running-subtitle">Final-Hour Exam Cram Sheet · Computer Graphics (2-Page Front/Back)</span>
+</div>
+
+<!-- ==================== PAGE 1: CH 1 + CH 2 ==================== -->
+<div class="cs-head">
+  <div>
+    <h1>COMPUTER GRAPHICS — MASTER CHEAT SHEET</h1>
+    <div class="sub">Chapters 1, 2, 3 &amp; 5 &nbsp;|&nbsp; Every Formula, Matrix, Comparison, Mnemonic &amp; PDF Typo Fix on One Front-and-Back Sheet!</div>
+  </div>
+  <div style="text-align:right;font-size:6.9pt;font-weight:700;color:#7ee7df;">
+    EXAM SPRINT EDITION<br>Read in 5 Minutes
+  </div>
+</div>
+
+<!-- CH 1 -->
+<div class="cs-sec">
+  <div class="cs-bar b-ch1"><span>Chapter 1 · Intro &amp; 8 Applications</span><span>Mnemonic: C·P·C·E·E·V·I·G</span></div>
+  <p style="margin-bottom:3px;"><strong>Definition:</strong> Representation &amp; manipulation of image data by a computer using specialized software &amp; hardware. &nbsp;|&nbsp; <strong>Story:</strong> <em>&ldquo;Creative People Can Easily Enjoy Very Intelligent Games&rdquo;</em>:</p>
+  <table class="cs" style="margin:0;">
+    <tbody>
+      <tr>
+        <td style="width:25%;"><strong>C · CAD:</strong> Wireframe, multi-window, VR walk-through, 3D lighting (cars, aircraft, buildings)</td>
+        <td style="width:25%;"><strong>P · Presentation:</strong> 35 mm slides, transparencies; bar, line, surface, pie, 3D graphs</td>
+        <td style="width:25%;"><strong>C · Computer Art:</strong> Fine/commercial; graphics tablet + stylus; DTP; music-freq art</td>
+        <td style="width:25%;"><strong>E · Entertainment:</strong> <em>Wrath of Khan</em>, <em>DS9</em>, <em>Stay Tuned</em>; <strong>morphing</strong></td>
+      </tr>
+      <tr>
+        <td><strong>E · Education:</strong> Color-coded diagrams; 4 simulators (ship, pilot, heavy eq., ATC)</td>
+        <td><strong>V · Visualization:</strong> <em>Sci</em> vs <em>Business</em>; scalar/vector/tensor; contour &amp; volume interiors</td>
+        <td><strong>I · Image Proc.:</strong> Modify existing photo; (1) quality (2) machine perception; <em>aid. surgery</em></td>
+        <td><strong>G · GUI:</strong> Window manager (multi-process) + icons (less space, faster grasp)</td>
+      </tr>
+    </tbody>
+  </table>
+  <div style="margin-top:2px;font-size:6.7pt;color:#475569;"><strong>Classic Trap:</strong> <strong>CG</strong> = Data/Model &rarr; New Image &nbsp;|&nbsp; <strong>Image Processing</strong> = Existing Photo/Scan &rarr; Better Image / Info &nbsp;(combined in <strong>computer-aided surgery</strong>).</div>
+</div>
+
+<!-- CH 2 -->
+<div class="cs-sec">
+  <div class="cs-bar b-ch2"><span>Chapter 2 · Video Display Devices, Scan Systems, I/O &amp; Software</span><span>Hardware Pipeline</span></div>
+  <div class="cs-grid">
+    <div>
+      <p style="margin-bottom:2px;"><strong>3 Display Parts:</strong> Frame buffer (pixels: 0/1) · Monitor · Display controller.</p>
+      <p style="margin-bottom:2px;"><strong>CRT Gun:</strong> Filament heats cathode (boils electrons) &rarr; <strong>Control Grid</strong> (more &minus;V = dimmer/off) &rarr; <strong>Anode</strong> (+HV accelerates) &rarr; <strong>Focus</strong> (converge + dynamic focus for edges) &rarr; <strong>Deflect</strong> &rarr; Phosphor (Gaussian bell spot).</p>
+      <p style="margin-bottom:2px;"><strong>Deflection:</strong> <em>Magnetic</em> = 2 pairs of external coils &nbsp;|&nbsp; <em>Electrostatic</em> = 2 pairs of plates (<strong>H-plates &rarr; V shift; V-plates &rarr; H shift!</strong>).</p>
+      <p style="margin-bottom:2px;"><strong>Key Metrics:</strong><br>
+        &bull; <strong>Persistence:</strong> time to decay to <strong>10%</strong> intensity; <strong><code>Persistence &prop; 1 / Refresh</code></strong>.<br>
+        &bull; <strong>Resolution:</strong> max non-overlapping pts (pts/cm). Factors: phosphor, intensity, focus/deflect.<br>
+        &bull; <strong>Aspect Ratio:</strong> V/H pts for equal length (<code>3/4</code> &rArr; 3 vert pts = 4 horiz pts).<br>
+        &bull; <strong>Bitmap</strong> = 1 bpp &nbsp;|&nbsp; <strong>Pixmap</strong> = multi-bpp &nbsp;|&nbsp; <strong>Refresh</strong> = 60–80 Hz.<br>
+        &bull; <strong>Frame Buffer bytes</strong> = W &times; H &times; (bpp / 8) <em>(1024&sup2;&times;24b = 3 MB, not 2 MB!)</em>.</p>
+    </div>
+    <div>
+      <table class="cs" style="margin:0 0 3px;">
+        <thead><tr><th>Color CRT</th><th>Beam Penetration</th><th>Shadow Mask</th></tr></thead>
+        <tbody>
+          <tr><td><strong>System</strong></td><td>Random-scan</td><td>Raster-scan</td></tr>
+          <tr><td><strong>Hardware</strong></td><td>2 layers (outer R, inner G)</td><td>3 guns + mask + RGB triad</td></tr>
+          <tr><td><strong>Colors</strong></td><td>4 (R, G, orange, yellow)</td><td>Wide; <strong>24 bpp = 16.7M</strong></td></tr>
+        </tbody>
+      </table>
+      <table class="cs" style="margin:0 0 3px;">
+        <thead><tr><th>Scan Type</th><th>Raster-Scan</th><th>Random-Scan (Vector)</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Sweep</strong></td><td>Row-by-row, top&rarr;bottom</td><td>Only where lines are drawn</td></tr>
+          <tr><td><strong>Memory</strong></td><td>Frame buffer (pixels)</td><td>Display list / file (lines)</td></tr>
+          <tr><td><strong>Rate / Shade</strong></td><td>60–80 Hz; <strong>YES shading</strong></td><td>&prop; #lines; <strong>NO shading</strong></td></tr>
+        </tbody>
+      </table>
+      <p style="margin-bottom:0;"><strong>Flat Panels:</strong> <em>Emissive</em> (Plasma/Neon gas · Thin-Film EL/ZnS:Mn, more power · LED matrix) vs <em>Non-Emissive</em> (<strong>LCD</strong> twisted nematic + 90&deg; polarizers; no V = twist = ON; V = block = OFF; <strong>Passive</strong> vs <strong>Active TFT</strong> stops leakage). <em>Note: OLED not in PDF.</em></p>
+    </div>
+  </div>
+  <div class="cs-grid" style="margin-top:3px;border-top:0.6px dashed #cbd5e1;padding-top:3px;">
+    <div>
+      <strong>10 Input Devices (K·M·T·J · D·D·I · L·T·V):</strong> Keyboard (text, cursor/func keys) · Mouse · Trackball (2D spin) / <strong>Spaceball (3D, 6 DOF, doesn't move!)</strong> · Joystick · Data Glove (VR) · Digitizer / Graphics Tablet (stylus/crosshair) · Image Scanner · Light Pen (electric pulse on CRT) · Touch Panel (Optical IR LED / Electrical cond+res) · Voice (dictionary).
+    </div>
+    <div>
+      <strong>Hard Copy (dpi/lpi):</strong> <em>Impact:</em> Line, Dot Matrix (wire pins). <em>Non-impact:</em> Laser (selenium drum+toner), Ink-Jet (charged deflection), Electrostatic (&minus;paper/+toner), Electro-thermal (heat).<br>
+      <strong>Pipeline:</strong> <code>MC &rarr; WC &rarr; NC [0,1] &rarr; DC (ints)</code>. <strong>Standards (goal = PORTABILITY!):</strong> GKS (1st ISO) · PHIGS (2nd) · Language Binding · CGI (device) · CGM (file). <strong>Workstation:</strong> ID + Type.
+    </div>
+  </div>
+</div>
+
+<!-- CH 3 -->
+<div class="cs-sec">
+  <div class="cs-bar b-ch3"><span>Chapter 3 · Line, Circle, Ellipse, Polygon Fill &amp; Antialiasing</span><span>Scan Conversion &amp; Sampling</span></div>
+  <table class="cs" style="margin:0 0 3px;">
+    <thead><tr><th style="width:16%;">Algorithm</th><th style="width:15%;">Initial P<sub>0</sub></th><th style="width:27%;">If Test True</th><th style="width:29%;">Else Branch</th><th style="width:13%;">Stop / Sym</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>DDA Line</strong><br>(m&gt;0, L&rarr;R)</td>
+        <td>m = &Delta;y/&Delta;x<br><em>(float+round)</em></td>
+        <td>m &le; 1: &Delta;x = 1,<br><code>y<sub>k+1</sub> = y<sub>k</sub> + m</code></td>
+        <td>m &gt; 1: &Delta;y = 1,<br><code>x<sub>k+1</sub> = x<sub>k</sub> + 1/m</code></td>
+        <td>(x<sub>2</sub>, y<sub>2</sub>)</td>
+      </tr>
+      <tr>
+        <td><strong>Bresenham Line</strong><br>(0&lt;m&lt;1)</td>
+        <td><strong><code>2&Delta;y &minus; &Delta;x</code></strong><br><em>(int only!)</em></td>
+        <td>P<sub>k</sub> &lt; 0: <code>(x+1, y)</code><br><strong><code>P + 2&Delta;y</code></strong></td>
+        <td>P<sub>k</sub> &ge; 0: <code>(x+1, y+1)</code><br><strong><code>P + 2&Delta;y &minus; 2&Delta;x</code></strong></td>
+        <td>&Delta;x steps</td>
+      </tr>
+      <tr>
+        <td><strong>Midpoint Circle</strong><br>(0, r) start</td>
+        <td><strong><code>5/4 &minus; r</code></strong><br>(int: <strong><code>1 &minus; r</code></strong>)</td>
+        <td>P<sub>k</sub> &lt; 0: <code>(x+1, y)</code><br><strong><code>P + 2x<sub>k+1</sub> + 1</code></strong></td>
+        <td>P<sub>k</sub> &ge; 0: <code>(x+1, y&minus;1)</code><br><strong><code>P + 2x<sub>k+1</sub> + 1 &minus; 2y<sub>k+1</sub></code></strong></td>
+        <td>x &ge; y<br><strong>8-way</strong></td>
+      </tr>
+      <tr>
+        <td><strong>Ellipse R1</strong><br>(0, r<sub>y</sub>) start</td>
+        <td><strong><code>r<sub>y</sub>&sup2;&minus;r<sub>x</sub>&sup2;r<sub>y</sub>+&frac14;r<sub>x</sub>&sup2;</code></strong></td>
+        <td>P<sub>k</sub><sup>1</sup> &lt; 0: <code>(x+1, y)</code><br><code>P + 2r<sub>y</sub>&sup2;x<sub>k+1</sub> + r<sub>y</sub>&sup2;</code></td>
+        <td>P<sub>k</sub><sup>1</sup> &ge; 0: <code>(x+1, y&minus;1)</code><br><code>P + 2r<sub>y</sub>&sup2;x<sub>k+1</sub> &minus; 2r<sub>x</sub>&sup2;y<sub>k+1</sub> + r<sub>y</sub>&sup2;</code></td>
+        <td><code>2r<sub>y</sub>&sup2;x &ge; 2r<sub>x</sub>&sup2;y</code><br><strong>4-way</strong></td>
+      </tr>
+      <tr>
+        <td><strong>Ellipse R2</strong><br>(last R1 pt)</td>
+        <td><code>r<sub>y</sub>&sup2;(x<sub>0</sub>+&frac12;)&sup2;+r<sub>x</sub>&sup2;(y<sub>0</sub>&minus;1)&sup2;&minus;r<sub>x</sub>&sup2;r<sub>y</sub>&sup2;</code></td>
+        <td><strong>P<sub>k</sub><sup>2</sup> &gt; 0:</strong> <code>(x, y&minus;1)</code><br><code>P &minus; 2r<sub>x</sub>&sup2;y<sub>k+1</sub> + r<sub>x</sub>&sup2;</code></td>
+        <td><strong>P<sub>k</sub><sup>2</sup> &le; 0:</strong> <code>(x+1, y&minus;1)</code><br><code>P + 2r<sub>y</sub>&sup2;x<sub>k+1</sub> &minus; 2r<sub>x</sub>&sup2;y<sub>k+1</sub> + r<sub>x</sub>&sup2;</code></td>
+        <td>y = 0<br><strong>4-way</strong></td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="cs-grid" style="margin-top:2px;">
+    <div>
+      <strong>Symmetry Lists:</strong> Circle (8): <code>(&plusmn;x,&plusmn;y), (&plusmn;y,&plusmn;x)</code>. &nbsp;Ellipse (4): <code>(&plusmn;x,&plusmn;y)</code>.<br>
+      <strong>Fill Rules:</strong> <em>Flood-fill</em> (interior-defined): <code>if getPixel==old &rarr; set fill</code>. &nbsp;<em>Boundary-fill</em> (boundary-defined): <code>if cur!=bnd &amp;&amp; cur!=fill &rarr; set fill</code>. 4-conn = NSEW; 8-conn = +4 diagonals.<br>
+      <strong>Scan-Line Fill:</strong> Sort intersections L&rarr;R, fill pairs. Vertex: <strong>same side = 2</strong> (even ok), <strong>opposite sides = 1</strong>. Coherence: <code>x<sub>k+1</sub> = x<sub>k</sub> + 1/m</code> (int counter: <code>+= &Delta;x</code>; if <code>&ge; &Delta;y</code>, <code>x++ &amp; &minus;= &Delta;y</code>).
+    </div>
+    <div>
+      <strong>Antialiasing (Fix Under-Sampling Jaggies!):</strong><br>
+      &bull; <strong>Nyquist Rate:</strong> <strong><code>f<sub>s</sub> = 2 f<sub>max</sub></code></strong> &nbsp;|&nbsp; Interval: <strong><code>&Delta;x<sub>s</sub> &le; &Delta;x<sub>cycle</sub> / 2</code></strong>.<br>
+      &bull; <strong>1. Super-sampling (Post-filtering):</strong> High-res sub-pixel grid &rarr; average.<br>
+      &bull; <strong>2. Area Sampling (Pre-filtering):</strong> Intensity &prop; pixel area overlapped.<br>
+      &bull; <strong>3. Pixel Phasing:</strong> Micro-position electron beam to match geometry.
+    </div>
+  </div>
+</div>
+
+<!-- CH 3 QUICK RECALL NUMBERS -->
+<div class="cs-sec" style="background:#fdfbf7;border-color:#e5d2a9;">
+  <div style="font-size:7pt;font-weight:800;color:#a85605;margin-bottom:1.5px;">&#9733; VERIFIED WORKED-EXAMPLE CHECKPOINTS (INSTANT SELF-CHECK FOR NUMERICALS!)</div>
+  <div style="font-size:6.8pt;">
+    <strong>Bresenham (20,10)&rarr;(30,18):</strong> &Delta;x=10, &Delta;y=8, P<sub>0</sub>=6 &rArr; P<sub>k</sub> = <code>6, 2, &minus;2, 14, 10, 6, 2, &minus;2, 14, 10</code> &nbsp;|&nbsp;
+    <strong>Midpoint Circle r=10:</strong> P<sub>0</sub>=&minus;9 &rArr; <code>(0,10),(1,10),(2,10),(3,10),(4,9),(5,9),(6,8),(7,7)</code> &nbsp;|&nbsp;
+    <strong>Midpoint Ellipse (8,6):</strong> R1 P<sub>0</sub><sup>1</sup>=&minus;332, exits at (7,3) [504&gt;384]; R2 true P<sub>k</sub><sup>2</sup> = <code>&minus;23, 361, 297</code> &rArr; <code>(8,2),(8,1),(8,0)</code>!
+  </div>
+</div>
+
+<!-- ==================== PAGE 2: CH 5 + PDF TYPO FIXES + EXAM DAY CARD ==================== -->
+<div class="page-break"></div>
+
+<div class="cs-sec">
+  <div class="cs-bar b-ch5"><span>Chapter 5 · 2D Geometric Transformations (Homogeneous 3&times;3 System)</span><span>Multiply RIGHT &rarr; LEFT!</span></div>
+  <div class="cs-grid-3" style="margin-bottom:4px;">
+    <div style="border:0.7px solid #d5dde7;border-radius:4px;padding:3px;text-align:center;">
+      <strong>Translation T(t<sub>x</sub>, t<sub>y</sub>)</strong><br>
+      <span class="mini-mat">[1, 0, t<sub>x</sub> ; 0, 1, t<sub>y</sub> ; 0, 0, 1]</span><br>
+      <span style="font-size:6.4pt;">x&prime;=x+t<sub>x</sub>, y&prime;=y+t<sub>y</sub> | Inv: T(&minus;t<sub>x</sub>,&minus;t<sub>y</sub>)</span>
+    </div>
+    <div style="border:0.7px solid #d5dde7;border-radius:4px;padding:3px;text-align:center;">
+      <strong>Rotation R(&theta;) [CCW+]</strong><br>
+      <span class="mini-mat">[cos&theta;, &minus;sin&theta;, 0 ; sin&theta;, cos&theta;, 0 ; 0, 0, 1]</span><br>
+      <span style="font-size:6.4pt;">Inv: R(&minus;&theta;) = R<sup>T</sup>(&theta;) | Rigid-body!</span>
+    </div>
+    <div style="border:0.7px solid #d5dde7;border-radius:4px;padding:3px;text-align:center;">
+      <strong>Scaling S(s<sub>x</sub>, s<sub>y</sub>)</strong><br>
+      <span class="mini-mat">[s<sub>x</sub>, 0, 0 ; 0, s<sub>y</sub>, 0 ; 0, 0, 1]</span><br>
+      <span style="font-size:6.4pt;">Inv: S(1/s<sub>x</sub>, 1/s<sub>y</sub>) | s<sub>x</sub>=s<sub>y</sub> uniform</span>
+    </div>
+  </div>
+
+  <table class="cs" style="margin:0 0 4px;">
+    <thead><tr><th style="width:24%;">Composite / Special</th><th style="width:36%;">Formula / Matrix Sequence</th><th style="width:40%;">Expanded Result / Key Rule</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Homogeneous coords</strong></td><td><code>(x<sub>h</sub>, y<sub>h</sub>, h) &rArr; (x<sub>h</sub>/h, y<sub>h</sub>/h)</code></td><td>Use <code>h = 1</code>: <code>(x, y, 1)<sup>T</sup></code>. Turns add into mult!</td></tr>
+      <tr><td><strong>Sequence order</strong></td><td><code>M<sub>1</sub></code> then <code>M<sub>2</sub></code> then <code>M<sub>3</sub></code>: <strong><code>M<sub>3</sub>&middot;M<sub>2</sub>&middot;M<sub>1</sub>&middot;P</code></strong></td><td><strong>Associative YES, Commutative NO!</strong> (Same-type &amp; R+unif. S commute)</td></tr>
+      <tr><td><strong>Same-type pairs</strong></td><td><code>T&middot;T</code> add · <code>R&middot;R</code> add · <code>S&middot;S</code> <strong>multiply</strong></td><td><code>T(t<sub>1</sub>+t<sub>2</sub>) · R(&theta;<sub>1</sub>+&theta;<sub>2</sub>) · S(s<sub>1</sub>s<sub>2</sub>)</code></td></tr>
+      <tr><td><strong>Pivot rotation (x<sub>r</sub>,y<sub>r</sub>)</strong></td><td><code>T(x<sub>r</sub>,y<sub>r</sub>) &middot; R(&theta;) &middot; T(&minus;x<sub>r</sub>,&minus;y<sub>r</sub>)</code></td><td>Last col: <code>[x<sub>r</sub>(1&minus;c)+y<sub>r</sub>s, &nbsp; y<sub>r</sub>(1&minus;c)&minus;x<sub>r</sub>s, &nbsp; 1]<sup>T</sup></code></td></tr>
+      <tr><td><strong>Fixed-pt scale (x<sub>f</sub>,y<sub>f</sub>)</strong></td><td><code>T(x<sub>f</sub>,y<sub>f</sub>) &middot; S(s<sub>x</sub>,s<sub>y</sub>) &middot; T(&minus;x<sub>f</sub>,&minus;y<sub>f</sub>)</code></td><td>Last col: <code>[x<sub>f</sub>(1&minus;s<sub>x</sub>), &nbsp; y<sub>f</sub>(1&minus;s<sub>y</sub>), &nbsp; 1]<sup>T</sup></code></td></tr>
+      <tr><td><strong>General-dir scale</strong></td><td><code>R<sup>&minus;1</sup>(&theta;) &middot; S(s<sub>1</sub>,s<sub>2</sub>) &middot; R(&theta;)</code></td><td>Diag <code>s<sub>1</sub>c&sup2;+s<sub>2</sub>s&sup2;</code>, <code>s<sub>1</sub>s&sup2;+s<sub>2</sub>c&sup2;</code>; off-diag <code>(s<sub>2</sub>&minus;s<sub>1</sub>)cs</code></td></tr>
+      <tr><td><strong>Efficiency / Rigid-body</strong></td><td><code>x&prime;=rs<sub>xx</sub>x+rs<sub>xy</sub>y+trs<sub>x</sub></code></td><td><strong>4 mult + 4 add max!</strong> Rigid-body: orthonormal rows (<code>len=1, dot=0</code>)</td></tr>
+      <tr><td><strong>Small-angle (&lt;10&deg;)</strong></td><td><code>cos&theta;&approx;1: x&prime;=x&minus;y sin&theta;, y&prime;=x sin&theta;+y</code></td><td>2m+2a; radius drifts by <code>&radic;(1+sin&sup2;&theta;)</code>/step (<code>5&deg;&times;72 = +31%</code>!)</td></tr>
+      <tr><td><strong>Reflections (det=&minus;1)</strong></td><td>x: <code>(x,&minus;y)</code> · y: <code>(&minus;x,y)</code> · O: <code>(&minus;x,&minus;y)=R(180&deg;)</code></td><td><code>y=x</code>: swap <code>(y,x)</code> · <code>y=&minus;x</code>: <code>(&minus;y,&minus;x)</code> · <code>y=mx+b</code>: <code>T(0,b)R(&alpha;)M<sub>x</sub>R(&minus;&alpha;)T(0,&minus;b)</code></td></tr>
+      <tr><td><strong>Shear (area kept!)</strong></td><td>x: <code>[1, sh<sub>x</sub>, &minus;sh<sub>x</sub>y<sub>ref</sub>]</code> · y: <code>[sh<sub>y</sub>, 1, &minus;sh<sub>y</sub>x<sub>ref</sub>]</code></td><td><code>x&prime;=x+sh<sub>x</sub>(y&minus;y<sub>ref</sub>)</code> &nbsp;|&nbsp; <code>y&prime;=y+sh<sub>y</sub>(x&minus;x<sub>ref</sub>)</code></td></tr>
+      <tr><td><strong>Change coord frame</strong></td><td><code>M<sub>xy,x&prime;y&prime;</sub> = R(&minus;&theta;) &middot; T(&minus;x<sub>0</sub>, &minus;y<sub>0</sub>)</code></td><td>Vector alt: <code>v = V/|V|</code>, <code>u = (v<sub>y</sub>, &minus;v<sub>x</sub>)</code>, rows = <code>[u; v]</code></td></tr>
+      <tr><td><strong>Affine transform</strong></td><td><code>x&prime;=a<sub>xx</sub>x+a<sub>xy</sub>y+b<sub>x</sub>, y&prime;=a<sub>yx</sub>x+a<sub>yy</sub>y+b<sub>y</sub></code></td><td>Bottom row <code>(0,0,1)</code>. Keeps <strong>// lines</strong>. Area &times; <strong><code>|det|</code></strong>!</td></tr>
+      <tr><td><strong>PHIGS functions</strong></td><td><code>buildTransformationMatrix(ref,tv,&theta;,sv,m)</code></td><td>Fixed order: <strong>S &rarr; R &rarr; T</strong>. Custom order: <code>composeTransformationMatrix</code>.</td></tr>
+      <tr><td><strong>Raster ops (bitBlt)</strong></td><td><code>read, write, copy</code> · replace, AND, OR, <strong>XOR</strong></td><td><strong>2&times; XOR restores bg!</strong> 90&deg; CCW = rev rows+transpose. 180&deg; = rev both. Other: weighted area overlap.</td></tr>
+    </tbody>
+  </table>
+
+  <table class="cs" style="margin:0;">
+    <thead><tr><th>Affine Property Check</th><th>Translation</th><th>Rotation</th><th>Reflection</th><th>Uniform Scale</th><th>Diff. Scale</th><th>Shear</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Lengths / Angles / // Lines / Area&times;</strong></td>
+        <td class="center">✓ / ✓ / ✓ / <strong>1</strong></td>
+        <td class="center">✓ / ✓ / ✓ / <strong>1</strong></td>
+        <td class="center">✓ / ✓ / ✓ / <strong>1</strong></td>
+        <td class="center">✗ / ✓ / ✓ / <strong>s&sup2;</strong></td>
+        <td class="center">✗ / ✗ / ✓ / <strong>s<sub>x</sub>s<sub>y</sub></strong></td>
+        <td class="center">✗ / ✗ / ✓ / <strong>1</strong></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- MASTER PDF TYPO & EXAM TRAP SHIELD -->
+<div class="cs-sec" style="background:#fdf0f2;border-color:#e9b7c1;">
+  <div class="cs-bar b-trap"><span>Exam-Day Shield · Every Error Caught in Your Original PDFs (Don't Lose Marks Copying Them!)</span><span>Verified!</span></div>
+  <table class="cs" style="margin:0;">
+    <thead><tr><th style="width:12%;">Chapter</th><th style="width:42%;">What Original PDF Mistakenly Printed</th><th style="width:46%;">TRUE Exam-Correct Version to Write!</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Ch 2 (p.25)</strong></td><td>Goal of graphics standards is <em>&ldquo;probability&rdquo;</em></td><td><strong>PORTABILITY</strong> across hardware systems!</td></tr>
+      <tr><td><strong>Ch 2 (p.10,24)</strong></td><td>Dropped <code>&prop;</code> and <code>&rarr;</code> symbols</td><td><code>Persistence &prop; 1 / Refresh</code> &amp; <code>MC &rarr; WC &rarr; NC &rarr; DC</code></td></tr>
+      <tr><td><strong>Ch 2 (p.8,18)</strong></td><td>CRT label &ldquo;refresh rate&rdquo;; &ldquo;amplifier&rdquo; in tube; bus labeled &ldquo;I/O&rdquo;</td><td><strong>Refresh CRT</strong> · Deflection coils/plates · <strong>SYSTEM BUS</strong></td></tr>
+      <tr><td><strong>Ch 2 (p.18)</strong></td><td>24 bpp needs &ldquo;2 MB&rdquo; (no resolution given!)</td><td>Formula: <code>W&times;H&times;bpp/8</code> (1024&times;1024&times;24 bpp = <strong>3 MB</strong>)</td></tr>
+      <tr><td><strong>Ch 3 (p.35,41)</strong></td><td>Bresenham <code>P<sub>k</sub>&gt;0</code>; Circle table <code>2y = 18, 16</code></td><td>Use <strong><code>P<sub>k</sub> &ge; 0</code></strong>; Circle <code>k=5,6</code> true <code>2y = <strong>16, 14</strong></code></td></tr>
+      <tr><td><strong>Ch 3 (p.45–47)</strong></td><td>Ellipse <code>P<sub>0</sub><sup>1</sup></code> has <code>&minus;&frac14;r<sub>x</sub>&sup2;</code>; <code>P<sub>0</sub><sup>2</sup></code> has <code>&minus;r<sub>x</sub>&sup2;(y<sub>0</sub>&minus;1)&sup2;</code></td><td>BOTH are <strong>PLUS (+)</strong>: <code>+&frac14;r<sub>x</sub>&sup2;</code> and <code>+r<sub>x</sub>&sup2;(y<sub>0</sub>&minus;1)&sup2;</code>!</td></tr>
+      <tr><td><strong>Ch 3 (p.49)</strong></td><td>Ellipse R2 example prints <code>&minus;151, 233, 745</code></td><td>True: <strong><code>&minus;23, 361, 297</code></strong> (PDF forgot <code>2&sup2;</code> &amp; wrongly added 576!)</td></tr>
+      <tr><td><strong>Ch 3 (p.52–56)</strong></td><td><code>floodfill8</code> calls <code>floodfill4</code>; <code>setPixel(fill)</code>; y/y' mix-up</td><td>Call <strong><code>floodfill8</code></strong> · <strong><code>setPixel(x, y)</code></strong> · Same-side=2, Opp=1</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- FASTEST TRIG TABLE + 10-SECOND PRE-EXAM CHECKLIST -->
+<div class="cs-grid" style="margin-top:4px;">
+  <div class="cs-sec" style="margin-bottom:0;">
+    <div style="font-size:7.2pt;font-weight:900;color:#162a45;margin-bottom:2px;">QUICK TRIG VALUES (NO CALCULATOR PANIC!)</div>
+    <table class="cs" style="margin:0;">
+      <thead><tr><th>&theta;</th><th>0&deg;</th><th>30&deg;</th><th>45&deg;</th><th>60&deg;</th><th>90&deg;</th><th>180&deg;</th><th>&minus;90&deg;</th></tr></thead>
+      <tbody>
+        <tr><td><strong>cos&theta;</strong></td><td>1</td><td>0.866</td><td>0.707</td><td>0.5</td><td>0</td><td>&minus;1</td><td>0</td></tr>
+        <tr><td><strong>sin&theta;</strong></td><td>0</td><td>0.5</td><td>0.707</td><td>0.866</td><td>1</td><td>0</td><td>&minus;1</td></tr>
+      </tbody>
+    </table>
+    <div style="font-size:6.5pt;color:#475569;margin-top:2px;"><em>Tip:</em> <code>&radic;2/2 = 0.707</code>, <code>&radic;3/2 = 0.866</code>. For <code>&minus;&theta;</code>: <code>cos(&minus;&theta;)=cos&theta;</code>, <code>sin(&minus;&theta;)=&minus;sin&theta;</code>!</div>
+  </div>
+  <div class="cs-sec" style="margin-bottom:0;background:#ecf7f1;border-color:#9fd3be;">
+    <div style="font-size:7.2pt;font-weight:900;color:#19684a;margin-bottom:2px;">&#10004; 3-PASS STUDY PLAN (SHORT TIME, MAX MEMORY!)</div>
+    <div style="font-size:6.7pt;line-height:1.3;">
+      <strong>Pass 1 (Skim intuition):</strong> Read the teal boxes &amp; look at every SVG diagram across Ch 1&rarr;2&rarr;3&rarr;5.<br>
+      <strong>Pass 2 (Hands-on math):</strong> Redo 1 Bresenham line, 1 Midpoint Circle, 1 Ellipse, 1 Pivot Rotation, 1 Frame Change <em>without peeking</em>.<br>
+      <strong>Pass 3 (Recall lock):</strong> Cover the answers in every purple Self-Test box &amp; keep ONLY this 2-page sheet for the final hour!
+    </div>
+  </div>
+</div>
+
+<!-- 12 MOST LIKELY EXAM QUESTIONS QUICK INDEX -->
+<div class="cs-sec" style="margin-top:5px;">
+  <div style="font-size:7.2pt;font-weight:900;color:#162a45;margin-bottom:2px;">&#9889; TOP 12 MOST LIKELY SEMESTER FINAL QUESTIONS (CHECK OFF AS YOU MASTER!)</div>
+  <div class="cs-grid-3" style="font-size:6.65pt;line-height:1.32;">
+    <div>
+      &#9744; 1. List &amp; explain 8 applications of CG (Ch 1)<br>
+      &#9744; 2. CG vs. Image Processing (Ch 1)<br>
+      &#9744; 3. Draw &amp; explain Magnetic CRT (Ch 2)<br>
+      &#9744; 4. Beam Penetration vs. Shadow Mask (Ch 2)
+    </div>
+    <div>
+      &#9744; 5. Raster-Scan vs. Random-Scan (Ch 2)<br>
+      &#9744; 6. Emissive vs. Non-emissive / LCD (Ch 2)<br>
+      &#9744; 7. Derive + trace Bresenham Line (Ch 3)<br>
+      &#9744; 8. Derive + trace Midpoint Circle/Ellipse (Ch 3)
+    </div>
+    <div>
+      &#9744; 9. Flood vs. Boundary vs. Scan-line Fill (Ch 3)<br>
+      &#9744; 10. Antialiasing &amp; Nyquist Rate (Ch 3)<br>
+      &#9744; 11. Derive Pivot R / Fixed S / Refl y=mx+b (Ch 5)<br>
+      &#9744; 12. Change Frame / Affine / XOR bitBlt (Ch 5)
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
